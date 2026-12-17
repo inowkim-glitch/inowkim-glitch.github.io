@@ -1,0 +1,98 @@
+/* 진일 통합관리 V1.8.6 | 메인 화면 로그인(V1.8.5 형태) + 업무 화면 목록 가독성·여백 정리
+   색·창 테두리·둥근 모서리는 V1.8.4 그대로. gemini-workspace-v184.css 뒤에 덧씌웁니다. */
+
+/* ===== 로그인 게이트 ===== */
+#jinil-live-gate{background:linear-gradient(125deg,#edf2ed,#f7f7f3 45%,#edf1f4);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;overflow:auto}
+#jinil-live-gate .panel{max-width:950px;width:100%;padding:0;border:1px solid #ccd9d6;border-radius:24px;overflow:hidden;box-shadow:0 22px 68px #293f3810;display:grid;grid-template-columns:1.05fr 1fr;background:#fff;margin:auto}
+#jinil-live-gate .jv-welcome{display:flex;flex-direction:column;gap:48px;padding:36px 42px 0;background:#20483f;color:#fff;overflow:hidden;position:relative}
+#jinil-live-gate .jv-brand{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.045em;white-space:nowrap}
+#jinil-live-gate .jv-brand .symbol{width:36px;height:36px;border:1px solid #ceded950;border-radius:11px}
+#jinil-live-gate .jv-brand small{font-size:11px;background:#ffffff15;color:#dae7de;border-radius:6px;padding:3px 6px;font-weight:600}
+#jinil-live-gate .jv-intro small{display:block;font-size:11px;font-weight:650;letter-spacing:.16em;color:#ddc18c}
+#jinil-live-gate .jv-headline{font-size:34px;line-height:1.38;font-weight:730;letter-spacing:-.04em;margin:12px 0}
+#jinil-live-gate .jv-intro p{margin:0;color:#cfdfda;font-size:15px}
+#jinil-live-gate .jv-welcome .blueprint{width:calc(100% + 84px);margin:auto -42px 0}
+#jinil-live-gate .jv-form{padding:54px 52px 36px;align-self:center}
+#jinil-live-gate .jv-form h2{font-size:27px;margin:0 0 5px;color:#20342f;letter-spacing:-.035em}
+#jinil-live-gate .jv-sub{margin:0 0 26px;color:#63756f;font-size:14px;line-height:1.6}
+#jinil-live-gate .jv-form label{display:block;margin:0 0 18px;font-size:14px;font-weight:700;color:#20342f}
+#jinil-live-gate .jv-form input:not([type=hidden]){display:block;width:100%;min-height:45px;margin-top:6px;padding:10px 13px;font-size:15px;font-weight:450;border:1px solid #acbfcb;border-radius:9px;box-sizing:border-box}
+#jinil-live-gate .jv-form input:not([type=hidden]):focus{border-color:#346998;box-shadow:0 0 0 3px #30609916;outline:none}
+#jinil-live-gate .jv-pw{position:relative;display:block}
+#jinil-live-gate .jv-pw input{padding-right:42px!important}
+#jinil-live-gate .jv-eye{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);width:33px;height:33px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#50665f;border:0;border-radius:9px;cursor:pointer}
+#jinil-live-gate .jv-eye:hover{background:#edf1ec}
+#jinil-live-gate .jv-eye{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;color:#50665f!important}
+#jinil-live-gate .jv-eye svg{width:18px;height:18px;fill:none!important;stroke:currentColor!important}
+#jinil-live-gate .jv-form input:not([type=hidden]){border:1px solid #acbfcb!important}
+#jinil-live-gate .jv-form input:not([type=hidden]):focus{border-color:#346998!important}
+#jinil-live-gate .jv-form button[type="submit"]{width:100%;min-height:46px;margin-top:2px;padding:12px;font-size:15px;font-weight:650;background:#26483d;color:#fff;border:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#jinil-live-gate #jinil-live-msg{color:#ae4030;font-size:13px;margin:10px 0 0;min-height:18px}
+#jinil-live-gate .note{font-size:12px;line-height:1.55;color:#6a5940;background:#fff8e9;border-radius:9px;padding:10px 12px;margin-top:14px}
+@media(max-width:760px){
+ #jinil-live-gate{padding:12px}
+ #jinil-live-gate .panel{display:block;max-width:450px}
+ #jinil-live-gate .jv-welcome{padding:20px 26px}
+ #jinil-live-gate .jv-welcome .jv-intro,#jinil-live-gate .jv-welcome .blueprint{display:none}
+ #jinil-live-gate .jv-form{padding:26px}
+}
+
+/* ===== 업무 화면: 제목·패널 여백 ===== */
+#detail .detail-function-name{font-size:20px;letter-spacing:-.6px;text-align:left;margin:0 0 10px}
+#detail .detail-function-panel{padding:12px 14px}
+#detail .detail-canvas{padding-top:8px}
+#detail .test-card{padding:12px 14px}
+#detail .test-module{gap:8px;margin-top:8px}
+#detail .test-card h3{font-size:15px;margin:0 0 6px}
+#detail .test-card label{font-size:12px;margin:6px 0 3px}
+#detail .test-note,#detail .hint{margin:4px 0}
+
+/* ===== 업무 화면: 표 목록 가독성 ===== */
+#detail .jinil-general-orders-table{min-width:0!important;width:100%}
+#detail .jinil-general-orders-table th{padding:8px 8px!important;font-size:13px!important;position:sticky;top:0;z-index:1}
+#detail .jinil-general-orders-table td{padding:9px 8px!important;font-size:13.5px!important;line-height:1.4;color:#20342f}
+#detail .jinil-general-orders-table tbody tr:hover td{background:#eff4fa}
+#detail .detail-function-panel table:not(.jinil-general-orders-table) th{padding:8px 8px;font-size:13px}
+#detail .detail-function-panel table:not(.jinil-general-orders-table) td{padding:8px 8px;font-size:13.5px;line-height:1.4}
+#detail .detail-function-panel table:not(.jinil-general-orders-table) tbody tr:hover td{background:#eff4fa}
+
+/* ===== 업무 화면: 칸별 발주 목록(대기·확인·완료) ===== */
+#detail .order-list{gap:10px}
+#detail .order-column{height:auto;min-height:0;max-height:calc(100dvh - 300px);padding:0}
+#detail .order-column-head{margin:0;padding:9px 12px;font-size:14px;text-align:left;background:#edf1ec;color:#26483d}
+#detail .order-column-body{padding:8px;gap:6px}
+#detail .order-row{min-height:0;padding:8px 10px;border-width:1.5px;border-radius:10px;font-size:13px;line-height:1.4}
+#detail .order-state{font-size:15px}
+#detail .order-empty{padding:14px 8px}
+
+/* ===== 좌측 업무 목록 버튼 ===== */
+#detail .detail-feature-choice{min-height:56px;padding:10px 12px}
+#detail #detailSourceList{gap:9px}
+#detail .detail-sidebar{padding:20px 16px}
+@media(max-width:700px){#detail .order-column{max-height:none}#detail .detail-function-name{font-size:18px}}
+#jinil-live-gate .jv-eye::before,#jinil-live-gate .jv-eye::after,.jv-eye::before,.jv-eye::after{content:none!important;display:none!important}
+#jinil-live-gate .jinil-password-eye{display:none!important}
+
+/* V1.8.6 모바일 상단: 안내 문구/메뉴 버튼이 좁은 칸에서 세로로 쪼개지는 문제 보정 */
+@media(max-width:800px){
+  .shell>header{row-gap:6px;column-gap:8px;padding-top:8px;padding-bottom:8px}
+  .shell>header>span{grid-column:1/-1;width:auto!important;height:auto!important;white-space:normal;writing-mode:horizontal-tb!important;font-size:11.5px;line-height:1.35;padding:4px 10px;justify-self:stretch;text-align:left}
+  .shell>header>.v60-header-toggle{white-space:nowrap;writing-mode:horizontal-tb;height:40px;min-height:0;width:auto;padding:0 12px}
+}
+html.jv-preview #jinil-live-gate{display:none!important}
+/* 테스트 미리보기: 메인 화면을 로그인 없이 표시(표시만 바꿈, 인증 상태는 변경하지 않음) */
+html.jv-preview body:not(.jinil-live-authorized) .shell{visibility:visible!important}
+html.jv-preview #authCover,html.jv-preview #jinil-live-gate{display:none!important}
+body.jv-preview #result:not(:empty){display:none!important}
+
+/* V1.8.6 부서 상세: '블록 목록' 버튼을 맨 위 줄(메인으로 돌아가기 줄) 오른쪽으로 올려 한 줄 공간 회수. 구조/동작 변경 없음 */
+#detail{position:relative}
+#detail .detail-workspace>.v60-toggle{position:absolute;top:20px;right:18px;z-index:3;width:auto;height:42px;min-height:0;margin:0;padding:0 18px;white-space:nowrap}
+@media(max-width:800px){#detail .detail-workspace>.v60-toggle{top:14px;right:12px;height:38px;padding:0 12px}}
+
+/* V1.8.6 블록 목록 카드 크기 통일: 모든 부서 동일 255x84 (개수가 달라도 늘어나지 않음, 길면 목록이 스크롤) */
+@media(min-width:801px){
+  #detail #detailSourceList{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:flex-start!important;gap:10px!important}
+  #detail #detailSourceList .source{flex:0 0 84px!important;height:84px!important;min-height:84px!important;max-height:84px!important;aspect-ratio:auto!important;width:100%!important;box-sizing:border-box!important}
+}
+#detail .detail-workspace>.v60-toggle{display:inline-flex;align-items:center;justify-content:center;line-height:1}

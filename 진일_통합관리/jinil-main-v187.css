@@ -1,0 +1,35 @@
+/* V1.8.7 메인 공간: 왼쪽 큰 창 1개 + 오른쪽 작은 아이콘 칸. 기존 타일/색/동작은 그대로, 배치 방식만 변경 */
+body #dashboard #canvas{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr)!important;gap:16px!important;align-items:start!important;align-content:start!important;min-height:0!important}
+body #dashboard #canvas .independent-column{display:block!important;min-width:0}
+body #dashboard #canvas .canvas-page{display:block!important;padding:0!important;border:0!important;margin:0!important}
+body #dashboard #canvas .zone-shell,body #dashboard #canvas .zone-part{display:block!important;min-width:0}
+body #dashboard #canvas .zone-head{display:none!important}
+body #dashboard #canvas .zone-shell .zone-part .zone{height:var(--jinil-zone-full,560px)!important;min-height:380px!important;max-height:none!important}
+body #dashboard #canvas .zone-shell .zone-part .zone[data-side="left"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body #dashboard #canvas .zone-shell .zone-part .zone[data-side="left"]>.tile{grid-column:1/-1!important;grid-row:1/-1!important;aspect-ratio:auto!important;width:100%!important;height:100%!important;min-height:0!important}
+body #dashboard #canvas .zone-shell .zone-part .zone[data-side="right"]{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;grid-template-rows:none!important;grid-auto-rows:94px!important;grid-auto-flow:row!important;gap:10px!important;align-content:start!important;justify-content:stretch;overflow:auto;padding:12px!important}
+body #dashboard #canvas .zone-shell .zone-part .zone[data-count="0"]{display:flex!important;align-items:center;justify-content:center}
+body #dashboard #canvas .zone .tile.jv187-icon{grid-column:auto!important;grid-row:auto!important;aspect-ratio:auto!important;width:100%!important;height:94px!important;min-height:0!important;padding:8px 6px!important;border-width:2px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center;overflow:hidden}
+.tile.jv187-icon .tile-top{justify-content:center!important;width:auto}
+.tile.jv187-icon .tile-icon{width:34px;height:34px;font-size:18px;border-radius:10px}
+.tile.jv187-icon .tile-arrow,.tile.jv187-icon .tile-title-edit,.tile.jv187-icon .jinil-presence,.tile.jv187-icon .jinil-dept-tabs,.tile.jv187-icon .jinil-dept-orders{display:none!important}
+.tile.jv187-icon .tile-title-row{justify-content:center}
+.tile.jv187-icon .tile-title{font-size:12px!important;line-height:1.25;max-height:2.5em;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+@media(max-width:800px){
+ html body #dashboard #canvas{grid-template-columns:minmax(0,1fr)!important}
+ html body #dashboard #canvas .zone-shell .zone-part .zone{height:auto!important}
+ html body #dashboard #canvas .zone-shell .zone-part .zone[data-side="left"]{min-height:420px!important}
+ html body #dashboard #canvas .zone-shell .zone-part .zone[data-side="right"]{min-height:130px!important;max-height:420px!important;height:auto!important}
+}
+/* 로그인 화면: 회원가입 전환 */
+#jinil-live-gate .jv187-switch{margin:12px 0 0;text-align:center}
+#jinil-live-gate .jv187-link{background:none;border:0;color:#2c6a93;font-size:14px;font-weight:650;cursor:pointer;text-decoration:underline;padding:6px 10px}
+#jinil-live-gate .jv-form select{display:block;width:100%;min-height:45px;margin-top:6px;padding:10px 13px;font-size:15px;border:1px solid #acbfcb;border-radius:9px;box-sizing:border-box;background:#fff}
+#jinil-live-gate #jinil-live-signup[hidden]{display:none}
+/* 일반회원: 상단 '편의 기능' 버튼 (슈퍼관리자는 기존 ← 메인으로 돌아가기 유지) */
+header .jv187-conv{margin-left:auto;border:1px solid #2a5a47;background:#26483d;color:#fff;border-radius:9px;padding:8px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:40px}
+header .jv187-conv:hover{background:#1d3a31}
+@media(min-width:801px){body.v61-member #back{display:none!important}}
+/* 일반회원: 오른쪽은 편의 기능(플러그인) 아이콘 칸. 별도 블록 목록 사이드바는 숨김 */
+body.v61-member #dashboard .zone[data-side="right"][data-count="0"]::after{content:'편의 기능이 추가되면 여기에 표시됩니다'}
+@media(min-width:801px){body.v61-member #dashboard{grid-template-columns:minmax(0,1fr)!important}body.v61-member #dashboard>.sidebar{display:none!important}}

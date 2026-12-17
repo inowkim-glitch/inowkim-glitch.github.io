@@ -1,0 +1,19 @@
+/* V1.8.4 | Gemini visual system for standalone department pages */
+:root{--bg:#f4f5f2;--ink:#24342f;--muted:#7a8982;--line:#304e78;--soft-line:#b6c6d4;--green:#26483d;--white:#fff;--soft:#edf1ec;--soft-panel:#f9fbf8}
+body{background:#f4f5f2!important;color:#24342f;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+body>main{background:#fff;border:1.5px solid #304e78!important;border-radius:20px!important;box-shadow:0 10px 36px rgba(27,55,42,.04);min-height:calc(100dvh - 48px);width:calc(100% - 36px);max-width:none!important;margin:20px auto!important;padding:26px 28px!important;box-sizing:border-box}
+body>main h1{font-size:26px;letter-spacing:-1.1px;text-align:center;color:#24342f;border-bottom:1.5px solid #304e78;padding-bottom:14px}
+body>main h2{color:#26483d}
+body>main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border:1.5px solid #304e78!important;border-radius:9px;color:#24342f;max-width:100%;box-sizing:border-box}
+body>main :is(button,input,select,textarea):focus-visible{outline:2px solid #477fba;outline-offset:2px}
+body>main button{border-color:#304e78;border-radius:9px;min-height:33px;font-weight:650;max-width:100%}
+body>main .order-column{border:1.5px solid #304e78!important;border-radius:13px;background:#f9fbf8}
+body>main .order-column-head{border-bottom:1.5px solid #304e78!important}
+body>main .order-row:not([data-status="checked"]):not([data-status="done"]){border-color:#304e78}
+body>main table{border-collapse:collapse;border-color:#304e78}
+body>main table th{background:#edf1ec;color:#26483d;border-bottom:1.5px solid #304e78!important;border-right:1px solid #b6c6d4;font-weight:750}
+body>main table td{border-bottom-color:#b6c6d4;border-right-color:#b6c6d4}
+body>main :is(.filters,.auth,.test-actions){gap:6px;flex-wrap:wrap}
+body>main :is(.tablewrap,.table-wrap,.table-scroll,.scroll){max-width:100%;overflow:auto;border-color:#304e78;scrollbar-width:thin;scrollbar-color:#304e78 transparent}
+@media(max-width:700px){body>main{width:calc(100% - 16px);margin:8px auto!important;padding:12px!important;min-height:calc(100dvh - 16px)}body>main h1{font-size:19px}body>main :is(.filters,.auth){gap:5px}}
+@media print{body>main{border:0!important;box-shadow:none;margin:0!important;padding:0!important;min-height:0;width:100%}}

@@ -1,0 +1,33 @@
+/* V1.8.4 | Gemini reference | main and department workspace only */
+#dashboard,#detail{--line:#304e78;--soft-line:#b6c6d4;--ink:#24342f;--green:#26483d;--soft:#edf1ec;--soft-panel:#f9fbf8;--border-strong:#304e78;color:var(--ink)}
+#dashboard .workspace,#dashboard .sidebar,#detail .detail-workspace,#detail .detail-sidebar{background:#fff;border:1.5px solid #304e78!important;border-radius:20px;box-shadow:0 10px 36px rgba(27,55,42,.04)}
+#dashboard .section-head,#detail .section-head{border-bottom:1.5px solid #304e78!important;padding-bottom:14px}
+#detail .detail-function-panel{border:1.5px solid #304e78!important;border-radius:16px;background:#f9fbf8;padding:16px;min-width:0;text-align:inherit}
+#detail .detail-function-name{font-size:26px;letter-spacing:-1.1px;color:#24342f;text-align:center;font-weight:750;margin:0 0 14px}
+#detail .detail-canvas{min-width:0;padding-top:14px}
+#detail .detail-sidebar{padding:24px 20px}
+#detail #detailSourceList{gap:11px;scrollbar-width:thin;scrollbar-color:#304e78 transparent}
+#detail .detail-feature-choice{border-width:3pt;border-style:solid;border-radius:13px;min-height:66px;padding:12px 14px;font-weight:700;font-size:14px}
+#detail .detail-feature-choice:not([style*="border"]):not([aria-pressed="true"]){border-color:#304e78}
+#detail .detail-feature-choice[aria-pressed="true"]{background:linear-gradient(135deg,#f9faf7,#eef3ed);border-color:#26483d;box-shadow:0 6px 16px rgba(38,72,61,.1)}
+#detail .test-card{border:1.5px solid #304e78!important;border-radius:16px;background:#fff;padding:16px;min-width:0}
+#detail .test-module{gap:10px;margin-top:10px;min-width:0}
+#detail :is(.test-actions,.order-toolbar,.jinil-general-orders-controls,.jinil-general-orders-top){gap:6px;flex-wrap:wrap}
+#detail :is(.test-card,.detail-function-panel) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-color:#304e78!important;border-width:1.5px;border-radius:9px;max-width:100%;color:#24342f}
+#detail :is(.test-card,.detail-function-panel) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea,button):focus-visible{outline:2px solid #477fba;outline-offset:2px}
+#detail :is(.btn,.test-actions button,.order-toolbar button,.jinil-general-orders-controls button,.jinil-general-orders-top button){border-color:#304e78;border-radius:9px;min-height:33px;max-width:100%;font-weight:650}
+#detail :is(.btn.primary,.test-actions button.primary){background:#26483d;color:#fff;border-color:#26483d}
+#detail .order-column{border:1.5px solid #304e78!important;border-radius:13px;background:#f9fbf8}
+#detail .order-column-head{border-bottom:1.5px solid #304e78!important}
+#detail .order-row:not([data-status="checked"]):not([data-status="done"]){border-color:#304e78}
+#detail .jinil-general-orders-table{border-collapse:collapse!important;border:1.5px solid #304e78;min-width:600px!important}
+#detail .jinil-general-orders-table th{background:#edf1ec;color:#26483d;border-bottom:1.5px solid #304e78!important;border-right:1px solid #b6c6d4!important;font-size:13px!important;padding:11px 6px!important}
+#detail .jinil-general-orders-table td{border-bottom:1px solid #b6c6d4!important;border-right:1px solid #b6c6d4!important;font-size:14px!important;padding:14px 8px!important}
+#detail .jinil-general-orders-table :is(th,td):last-child{border-right:0!important}
+#detail .jinil-general-orders-table tbody tr:last-child td{border-bottom:0!important}
+#detail .detail-function-panel table:not(.jinil-general-orders-table) th{border-color:#b6c6d4; background-color:#edf1ec;color:#26483d}
+#detail .detail-function-panel table:not(.jinil-general-orders-table) td{border-color:#b6c6d4}
+@media(min-width:801px){body:not(.v60-locked) #detail .detail-workspace{min-height:calc(100dvh - 145px);padding:26px 28px;display:flex;flex-direction:column}body:not(.v60-locked) #detail .detail-workspace:not(:has(.vendor-list)) .detail-canvas{flex:1;display:flex;flex-direction:column}body:not(.v60-locked) #detail .detail-workspace:not(:has(.vendor-list)) .detail-function-panel{flex:1;min-height:440px;justify-content:flex-start;align-items:stretch}#detail .detail-grid{gap:22px}}
+@media(max-width:1100px){#detail .detail-grid{gap:14px}#detail .detail-workspace{padding:20px}#detail .detail-sidebar{padding:19px 13px}#detail .detail-function-name{font-size:22px}}
+@media(max-width:700px){#detail .detail-workspace{padding:12px}#detail .detail-function-panel{padding:12px!important;min-height:320px}#detail .detail-function-name{font-size:19px}#detail .test-card{padding:12px}#detail .detail-feature-choice{font-size:13px;min-height:58px}}
+@media print{#detail .detail-workspace,#detail .detail-function-panel,#detail .test-card{box-shadow:none;border-color:#304e78}}

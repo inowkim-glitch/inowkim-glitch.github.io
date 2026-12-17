@@ -1,0 +1,150 @@
+/* 진일 통합관리 V1.8.6 | 부서 화면 공통 스킨 (gemini-department-v184.css 위에 덧씌움)
+   색·창 테두리·둥근 모서리는 V1.8.4 그대로, 로그인 화면은 V1.8.5 형태, 목록은 촘촘하게 정리. */
+body.jv186>main,body>main{--green:#26483d;--accent:#176557;--ink:#20342f;--muted:#63756f;--navy:#304e78;--line:#b6c6d4;--soft:#edf3ef;--blue:#eff4fa;--danger:#ae4030}
+
+/* ===== 공통: 여백 정리 ===== */
+body.jv186>main{padding:16px 22px!important;font-size:14px;letter-spacing:-.01em}
+body.jv186>main h1{font-size:20px;text-align:left;margin:0 0 8px;padding-bottom:10px}
+body.jv186>main>p:has(>a),body.jv186>main>a{margin:0 0 6px;font-size:13px}
+body.jv186>main section{border-top:0;padding:8px 0}
+body.jv186>main h2{font-size:15px;margin:0 0 8px}
+body.jv186>main label{font-size:12px;color:var(--muted);margin:0 0 4px}
+body.jv186>main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select){padding:6px 10px;font-size:14px;min-height:35px}
+body.jv186>main button{padding:5px 13px;font-size:13px}
+body.jv186>main :is(.filters,.actions,.tools,.auth,.fields,.grid,.toolbar){gap:8px}
+body.jv186>main p{margin-top:0}
+body.jv186>main .jv-dev{font-size:12px;color:var(--muted);line-height:1.45;margin:0 0 8px;padding:0;border:0;background:none;max-height:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.jv186>main .jv-dev:is(:hover,:focus){max-height:none;white-space:normal}
+body.jv186>main :is(#result,#status,.status){margin:8px 0 0;padding:6px 12px;min-height:0;font-size:12px;border-radius:9px;background:#eef5ed}
+
+/* ===== 표(재고·업체·소재·달력 등) ===== */
+body.jv186>main table{width:100%}
+body.jv186>main table th{padding:8px 8px;font-size:13px;position:sticky;top:0;z-index:1}
+body.jv186>main table td{padding:8px 8px;font-size:13.5px;color:var(--ink);vertical-align:middle;line-height:1.4}
+body.jv186>main table tbody tr:hover td{background:var(--blue)}
+body.jv186>main table td button{padding:3px 10px;min-height:28px}
+
+/* ===== 칸별 발주 목록(대기·확인·완료) ===== */
+body.jv186>main :is(.order-list,.columns){gap:10px}
+body.jv186>main .order-column{height:auto!important;min-height:0!important;max-height:calc(100dvh - 260px)!important;padding:0;overflow:hidden}
+body.jv186>main .order-column-head{margin:0;padding:9px 12px;font-size:14px;text-align:left;background:var(--soft);color:var(--green)}
+body.jv186>main .order-column-body{padding:8px;gap:6px}
+body.jv186>main .order-row{min-height:0!important;padding:8px 10px!important;border-width:1.5px;border-radius:10px;font-size:13px;line-height:1.4;margin:0}
+body.jv186>main .order-state{font-size:15px}
+body.jv186>main .order-empty{padding:14px 8px}
+body.jv186>main .card{padding:10px 12px;margin:6px 0;border-radius:11px}
+
+/* ===== 발주 저장·송부 접이식 ===== */
+details.jv-compose{border:1.5px solid var(--line);border-radius:13px;background:#f9fbf8;margin:0 0 10px}
+details.jv-compose>summary{cursor:pointer;padding:9px 14px;font-weight:750;font-size:14px;color:var(--green);list-style:none}
+details.jv-compose>summary::before{content:"▸ ";color:var(--navy)}
+details.jv-compose[open]>summary::before{content:"▾ "}
+details.jv-compose>.jv-compose-body{padding:2px 14px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;align-items:end}
+details.jv-compose .actions,details.jv-compose .recips{grid-column:1/-1}
+details.jv-compose .recips{display:flex;flex-wrap:wrap;gap:14px}
+details.jv-compose .recips label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink)}
+
+section.jv-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;align-items:end}
+section.jv-form-grid>:is(h2,.actions,.recips){grid-column:1/-1}
+section.jv-form-grid .recips{display:flex;flex-wrap:wrap;gap:14px}
+section.jv-form-grid .recips label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink)}
+
+/* ===== 발주 목록 한 줄 칸 나누기 ===== */
+.jv-listbox{border:1.5px solid var(--navy);border-radius:13px;overflow:hidden;background:#fff}
+.jv-listhead,.jv-listbox .record{display:grid;grid-template-columns:190px minmax(0,1fr) 78px 82px;gap:0 14px;align-items:center;padding:0 14px}
+.jv-listhead{height:36px;background:var(--soft);color:var(--green);font-size:13px;font-weight:750;border-bottom:1.5px solid var(--navy)}
+.jv-listhead span:last-child{text-align:right}
+.jv-listbox #records{max-height:calc(100dvh - 290px);min-height:60px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--navy) transparent}
+.jv-listbox #records:not(:has(.record)){padding:22px 12px;text-align:center;color:var(--muted);font-size:13px}
+.jv-listbox .record{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:44px;padding-top:5px;padding-bottom:5px;background:#fff}
+.jv-listbox .record:last-child{border-bottom:0}
+.jv-listbox .record:hover{background:var(--blue)}
+.jv-listbox .record strong{display:contents;font-weight:inherit}
+.c-no{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.c-co{font-weight:700;overflow-wrap:anywhere}
+.c-st{justify-self:start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:750;background:#eee;color:#555}
+.c-st[data-s="대기"]{background:#fdf1dc;color:#9a5b00}
+.c-st[data-s="확인"]{background:#e6eef9;color:var(--navy)}
+.c-st[data-s="완료"]{background:#e3f1ea;color:var(--green)}
+.c-st[data-s="취소"]{background:#f8e4e0;color:var(--danger)}
+.jv-listbox .record button{grid-column:4;justify-self:end;min-height:28px;padding:3px 12px}
+body.jv186>main #department{min-width:110px}
+
+/* ===== 로그인 화면 (V1.8.5 형태) ===== */
+body.jv-has-login:not(.jv-authed){background:linear-gradient(125deg,#edf2ed,#f7f7f3 45%,#edf1f4)!important}
+body.jv-has-login:not(.jv-authed)>main{border:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px!important}
+body.jv-has-login:not(.jv-authed)>main>h1{display:none}
+body.jv-has-login:not(.jv-authed)>main>:not(.jv-login):not(#result):not(#status):not(.status):not([role=status]):not(:has(>a)):not(a){display:none!important}
+body.jv-has-login:not(.jv-authed)>main>:is(#result,#status,.status,[role=status]){width:min(950px,100%)}
+body.jv-has-login:not(.jv-authed)>main>:is(a,p:has(>a)){width:min(950px,100%)}
+.jv-login{border:0;padding:0!important;margin:0}
+body.jv-has-login:not(.jv-authed) .jv-login{width:min(950px,100%);display:grid;grid-template-columns:1.05fr 1fr;border-radius:24px;background:#fff;border:1px solid #ccd9d6;overflow:hidden;box-shadow:0 22px 68px #293f3810;padding:0!important}
+.jv-welcome{display:flex;flex-direction:column;gap:48px;padding:36px 42px 0;background:#20483f;color:#fff;overflow:hidden;position:relative;grid-column:1;grid-row:1/span 20}
+.jv-brand{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.045em;white-space:nowrap}
+.jv-brand .symbol{width:36px;height:36px;border:1px solid #ceded950;border-radius:11px}
+.jv-brand small{font-size:11px;background:#ffffff15;color:#dae7de;border-radius:6px;padding:3px 6px;font-weight:600;letter-spacing:.01em}
+.jv-intro small{display:block;font-size:11px;font-weight:650;letter-spacing:.12em;color:#ddc18c}
+.jv-headline{font-size:34px;line-height:1.38;font-weight:730;letter-spacing:-.04em;margin:12px 0}
+.jv-intro p{margin:0;color:#cfdfda;font-size:15px}
+.jv-welcome .blueprint{width:calc(100% + 84px);margin:auto -42px 0}
+body.jv-has-login:not(.jv-authed) .jv-login>:not(.jv-welcome){grid-column:2;margin-left:52px;margin-right:52px}
+body.jv-has-login:not(.jv-authed) .jv-login>h2{margin-top:54px;font-size:27px;color:#20342f;letter-spacing:-.035em;margin-bottom:5px}
+.jv-sub{margin:0 0 26px;color:var(--muted);font-size:14px;line-height:1.6}
+body.jv-has-login:not(.jv-authed) .jv-login :is(.auth,.grid,.fields,.actions,.tools){display:block}
+body.jv-has-login:not(.jv-authed) .jv-login label{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 18px}
+body.jv-has-login:not(.jv-authed) .jv-login .jv-hide{display:none}
+.jv-login label>input,.jv-login label>.jv-pw{display:block;margin-top:6px}
+body.jv-has-login:not(.jv-authed) .jv-login label input{width:100%;max-width:none;min-height:45px;padding:10px 13px;font-size:15px;font-weight:450;border:1px solid #acbfcb!important;border-radius:9px}
+body.jv-has-login:not(.jv-authed) .jv-login label input:focus{border-color:#346998!important;box-shadow:0 0 0 3px #30609916;outline:none}
+.jv-pw{position:relative}
+.jv-pw input{padding-right:42px!important}
+.jv-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:33px;height:33px;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:#50665f!important;border:0!important}
+.jv-eye:hover{background:#edf1ec!important}
+body.jv-has-login:not(.jv-authed) .jv-login .jv-primary{width:100%;min-height:46px;margin-top:2px;padding:12px;font-size:15px;background:var(--green);color:#fff;border:0;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+body.jv-has-login:not(.jv-authed) .jv-login :is(#logout,#svlogout,#svrefresh){display:none}
+body.jv-has-login:not(.jv-authed) .jv-login :is(#who,#identity,#svwho){margin-top:12px;margin-bottom:44px;font-size:12px;color:var(--muted)}
+body.jv-has-login:not(.jv-authed) .jv-login>:last-child{margin-bottom:44px}
+
+/* 로그인 후: 얇은 상태줄 */
+body.jv-authed .jv-login{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1.5px solid var(--line);border-radius:13px;background:#f9fbf8;padding:6px 14px!important;margin-bottom:8px}
+body.jv-authed .jv-login :is(.jv-welcome,h2,.jv-sub,label,.jv-primary){display:none}
+body.jv-authed .jv-login :is(.auth,.grid,.fields,.actions,.tools){display:flex;align-items:center;gap:8px;margin:0}
+body.jv-authed .jv-login :is(#who,#identity,#svwho){order:-1;margin:0;font-weight:700;color:var(--green);font-size:13px}
+body.jv-authed .jv-login button:not(.jv-primary){padding:3px 10px;font-size:12px;min-height:26px;background:#fff;color:var(--navy)}
+
+
+/* ===== 보조 정리 ===== */
+body.jv186>main a{color:var(--navy);text-decoration:none;font-weight:650}
+body.jv186>main a:hover{text-decoration:underline}
+body.jv186>main :is(#counts,#searchCount,#lastSync,small){font-size:12px;color:var(--muted)}
+body.jv186>main :is(#result,#status){font-family:inherit}
+body.jv186>main .card h3,body.jv186>main .card h2{font-size:15px;margin:0 0 6px}
+body.jv186>main .card p{margin:0 0 6px;font-size:13px}
+.jv-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.jv-toolbar>label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-weight:700}
+.jv-toolbar>div{flex:1;min-width:220px;margin:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.jv-toolbar>div label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jv-toolbar>div input{flex:1;min-width:160px;max-width:none}
+.jv-toolbar>div small{flex:none;margin:0!important;display:inline!important}
+
+@media(max-width:700px){
+ section.jv-form-grid{grid-template-columns:1fr 1fr}
+ body.jv186>main{padding:12px!important}
+ body.jv-has-login:not(.jv-authed)>main{padding:12px!important}
+ body.jv-has-login:not(.jv-authed) .jv-login{display:block;max-width:450px}
+ .jv-welcome{padding:20px 26px}
+ .jv-welcome .jv-intro,.jv-welcome .blueprint{display:none}
+ body.jv-has-login:not(.jv-authed) .jv-login>:not(.jv-welcome){margin-left:26px;margin-right:26px}
+ body.jv-has-login:not(.jv-authed) .jv-login>h2{margin-top:26px}
+ details.jv-compose>.jv-compose-body{grid-template-columns:1fr 1fr}
+ .jv-listhead{display:none}
+ .jv-listbox .record{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"no st" "co btn";gap:3px 10px;padding:10px 12px}
+ .jv-listbox .c-no{grid-area:no}.jv-listbox .c-st{grid-area:st;justify-self:end}.jv-listbox .c-co{grid-area:co}.jv-listbox .record button{grid-area:btn;grid-column:auto}
+ .jv-listbox #records{max-height:none}
+ body.jv186>main .order-column{max-height:none!important}
+}
+@media print{.jv-login,.jv-compose,.jv-listhead{display:none!important}}
+
+/* V1.8.6 테스트 미리보기(?preview=1): 로그인 화면 숨김 + 샘플 표시 배지 */
+body.jv-preview .jv-login,body.jv-preview .jv-welcome{display:none!important}
+.jv-preview-tag{position:fixed;right:10px;bottom:10px;z-index:9999;background:#fdf1dc;color:#9a5b00;border:1px solid #e8cf9c;border-radius:999px;padding:4px 12px;font:600 11.5px/1.4 system-ui,sans-serif;pointer-events:none;opacity:.92}
