@@ -85,5 +85,16 @@ async function auto(){
   if(!r.skipped)console.info('[진일] 자동 백업 완료',r);
  }catch(e){console.warn('[진일] 자동 백업 실패',e)}
 }
-window.JinilBackup={open,auto,run};
+// 관리자: 선택한 회원(부서)의 자료만 이 컴퓨터에 백업 (총무부 회원은 전체 자료)
+async function runFor(dept,email){
+ const i=info();if(i.role!=='super_admin')throw Error('관리자만 사용할 수 있습니다.');
+ const all=await collect();
+ const recs=dept==='총무부'?all.records:all.records.filter(r=>(r.kind==='order'&&r.dept===dept)||(r.kind==='stock'&&r.dept===dept));
+ const b={program:all.program,scope:dept+(email?' · '+email:''),created_at:new Date().toISOString(),count:recs.length,records:recs};
+ const safe=String(email||'').replace(/[^a-zA-Z0-9._-]/g,'_');
+ const base='진일_백업_'+dept+(safe?'_'+safe:'')+'_'+stamp();
+ download(base+'.json',JSON.stringify(b,null,1),'application/json');download(base+'_발주목록.csv',csv(b),'text/csv');
+ return {count:b.count,where:'다운로드 폴더'};
+}
+window.JinilBackup={open,auto,run,runFor};
 })();

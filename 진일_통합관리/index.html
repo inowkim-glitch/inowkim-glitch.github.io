@@ -1658,7 +1658,16 @@ body.v61-member #dashboard #canvas:not(.v36-mode-full):not(.v36-mode-two) .zone-
 <label>비밀번호<span class="jv-pw"><input id="jinil-live-password" type="password" placeholder="비밀번호" autocomplete="current-password" required><button type="button" class="jv-eye" aria-label="비밀번호 표시" onclick="var i=document.getElementById('jinil-live-password');i.type=i.type==='password'?'text':'password'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
 <button type="submit">로그인 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
-<p class="jv187-switch"><button type="button" class="jv187-link" id="jv187-to-signup">회원가입</button></p>
+<p class="jv187-switch"><button type="button" class="jv187-link" id="jv187-to-signup">회원가입</button><span class="jv187-sep">·</span><button type="button" class="jv187-link" id="jv187-to-pw">비밀번호 변경 요청</button></p>
+<form id="jv187-pw-form" hidden>
+<p class="jv187-pw-help">① 이메일을 넣고 <b>변경 요청</b>을 누르세요. ② 관리자가 승인하면 같은 화면에서 새 비밀번호를 두 번 입력해 바꿀 수 있습니다(승인 후 24시간, 1회).</p>
+<label>이메일<input id="jv187-pw-email" type="email" placeholder="이메일 주소" autocomplete="username" required></label>
+<button type="button" id="jv187-pw-request" class="jv187-secondary">변경 요청</button>
+<label>새 비밀번호 (8자 이상)<input id="jv187-pw-new" type="password" placeholder="새 비밀번호" autocomplete="new-password" minlength="8"></label>
+<label>새 비밀번호 확인<input id="jv187-pw-new2" type="password" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" minlength="8"></label>
+<button type="submit">새 비밀번호로 변경</button>
+<p class="jv187-switch"><button type="button" class="jv187-link" id="jv187-pw-back">← 로그인으로</button></p>
+</form>
 <form id="jinil-live-signup" hidden>
 <label>이메일<input id="jv187-su-email" type="email" placeholder="이메일 주소" autocomplete="username" required></label>
 <label>비밀번호 (8자 이상)<input id="jv187-su-pw" type="password" placeholder="비밀번호" autocomplete="new-password" minlength="8" required></label>
@@ -2156,10 +2165,37 @@ async function jv187Approvals(client){
    const sel=el('select');for(const d of ['미지정','총무부','생산부','테프론부','가공부']){const o=el('option','',d);o.value=d;sel.append(o)}
    sel.value=m.requested_department&&(!m.department||m.department==='미지정')?m.requested_department:(['총무부','생산부','테프론부','가공부'].includes(m.department)?m.department:({'본사 총무':'총무부','생산동':'생산부','테프론동':'테프론부','가공동':'가공부'})[m.department]||'미지정');
    const ok=adminBtn(m.department==='미지정'&&m.requested_department?'승인':'부서 변경',async()=>{const u=await client.from('profiles').update({department:sel.value}).eq('id',m.id).select('id');if(u.error||!u.data?.length){alert('저장 실패: '+(u.error?.message||'권한 없음'));return}toast(m.email+' → '+sel.value);load()});
-   row.append(sel,ok);box.append(row);
+   // 관리자: 회원 비밀번호 직접 변경, 그 회원 부서 자료를 이 컴퓨터에 백업
+   const pwBtn=adminBtn('비밀번호 변경',()=>jvAdminPassword(client,m));
+   const bkBtn=adminBtn('이 컴퓨터에 백업',async()=>{const d=['총무부','생산부','테프론부','가공부'].includes(m.department)?m.department:null;if(!d){jinilNoticeModal('부서가 지정된 회원만 백업할 수 있습니다.');return}try{const r=await window.JinilBackup.runFor(d,m.email);toast(m.email+' ('+d+') 자료 '+r.count+'건을 '+r.where+'에 저장했습니다.')}catch(e){jinilNoticeModal('백업 실패: '+(e?.message||e))}});
+   row.classList.add('jv187-member-row');row.append(sel,ok,pwBtn,bkBtn);box.append(row);
   }
+  // 비밀번호 변경 요청 (로그인 화면에서 회원이 요청한 것)
+  const rq=await client.from('jinil_password_requests').select('id,email,status,requested_at').in('status',['requested','approved']).gte('requested_at',new Date(Date.now()-864e5).toISOString()).order('requested_at',{ascending:false});
+  const sec=el('div','jv187-pw-requests');sec.append(el('h3','','비밀번호 변경 요청'));
+  if(rq.error)sec.append(el('p','','요청 목록을 불러오지 못했습니다: '+rq.error.message));
+  else if(!rq.data?.length)sec.append(el('p','','대기 중인 요청이 없습니다.'));
+  else for(const q of rq.data){const line=el('div','admin-field-row');line.append(el('span','',q.email+' · '+new Date(q.requested_at).toLocaleString('ko-KR')+' · '+(q.status==='approved'?'승인됨(회원이 새 비밀번호 설정 가능)':'승인 대기')));
+   if(q.status==='requested'){line.append(adminBtn('승인',()=>jinilConfirmModal(q.email+' 회원의 비밀번호 변경을 승인할까요?\n본인 요청이 맞는지 먼저 확인하세요.',async()=>{const u=await client.from('jinil_password_requests').update({status:'approved',approved_at:new Date().toISOString()}).eq('id',q.id).select('id');if(u.error||!u.data?.length){jinilNoticeModal('승인 실패: '+(u.error?.message||'권한 없음'));return}toast(q.email+' 승인됨');load()},'비밀번호 변경 승인')),adminBtn('거절',async()=>{const u=await client.from('jinil_password_requests').update({status:'rejected'}).eq('id',q.id).select('id');if(u.error){jinilNoticeModal('처리 실패: '+u.error.message);return}load()}))}
+   sec.append(line)}
+  box.append(sec);
  };
  await load();
+}
+// 관리자: 회원 비밀번호를 두 번 입력해 변경
+function jvAdminPassword(client,m){
+ const d=el('dialog','jinil-shared-modal');const p=el('div','jinil-shared-modal-panel');d.append(p);
+ p.append(el('h2','jinil-shared-modal-title','비밀번호 변경'),el('p','jinil-shared-modal-body',m.email+' 회원의 새 비밀번호를 입력하세요. (8자 이상)'));
+ const a=el('input');a.type='password';a.placeholder='새 비밀번호';a.autocomplete='new-password';const b=el('input');b.type='password';b.placeholder='새 비밀번호 다시 입력';b.autocomplete='new-password';
+ a.className=b.className='jv187-modal-input';const note=el('p','jv187-modal-note','');p.append(a,b,note);
+ const act=el('div','jinil-shared-modal-actions');const c=el('button','','닫기');c.type='button';const ok=el('button','primary','변경');ok.type='button';act.append(c,ok);p.append(act);
+ const dismiss=()=>{if(d.open)d.close();d.remove()};c.onclick=dismiss;d.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+ ok.onclick=async()=>{if(a.value.length<8){note.textContent='비밀번호는 8자 이상이어야 합니다.';return}if(a.value!==b.value){note.textContent='두 비밀번호가 일치하지 않습니다.';return}ok.disabled=true;note.textContent='변경 중…';
+  try{const ses=(await client.auth.getSession()).data.session;const url=document.getElementById('jinil-live-url').value.trim().replace(/\/$/,''),key=document.getElementById('jinil-live-key').value.trim();
+   const res=await fetch(url+'/functions/v1/jinil-account',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+(ses?.access_token||'')},body:JSON.stringify({action:'admin_set_password',user_id:m.id,password:a.value})});
+   let out={};try{out=await res.json()}catch{}if(!res.ok)throw Error(out.error||('서버 응답 '+res.status));dismiss();toast(m.email+' 비밀번호를 변경했습니다.')}
+  catch(e){ok.disabled=false;note.textContent='변경 실패: '+(e?.message||e)}};
+ document.body.append(d);d.showModal();a.focus();
 }
 function quickAdd(id){if(!isAdminUser())return;place({origin:'source',blockId:id},0,layout.pages[0].left.items.length?'right':'left')}
 function openEditor(id=null){if(!isAdminUser())return;
@@ -2314,6 +2350,14 @@ const OrderRepository={
  transition(o,next){const before=o.status||'working';if(before===next)return;o.statusHistory.push({id:makeRecordId(),from:before,to:next,at:new Date().toISOString(),actor:'local-test'});o.status=next;o.updatedISO=new Date().toISOString()}
 };
 const testData=()=>OrderRepository.read();
+// 소재발주 표시 여부: 원래 가공 발주를 볼 수 있는 화면(총무부·가공부·관리자)은 원본 상태를 확인하고,
+// 원본을 볼 권한이 없는 생산부·테프론부는 소재발주 자체를 믿고 보여줍니다(예전에는 여기서 걸러져 안 보였음).
+function jvV62Visible(r){const all=testData();let found=null;for(const [k,d] of Object.entries(all)){if(k!==r.sourceKey)continue;const o=(d.orders||[]).find(o=>String(o.id)===String(r.sourceId));if(o){found=[o,k];break}}
+ if(found){const [o,k]=found;return v49OrderDept(o,k)==='가공부'&&o.dispatchState==='sent'&&o.status!=='cancelled'}
+ const canSeeSource=typeof jinilLiveRole!=='undefined'&&(jinilLiveRole==='super_admin'||/총무|가공/.test(String(jinilLiveDepartment||'')));
+ return !canSeeSource&&r.status!=='draft'}
+// 목록용 짧은 발주 날짜·시간 (예: 12.19 오후 08:48)
+function jvWhen(o){const t=new Date(o.createdISO||o.createdAt||'');if(isNaN(t))return String(o.createdAt||'');return String(t.getMonth()+1).padStart(2,'0')+'.'+String(t.getDate()).padStart(2,'0')+' '+t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
 const saveTestData=x=>OrderRepository.write(x);
 const VENDOR_KEY='jinil-vendors-v1';
 const vendorRead=()=>{try{return JSON.parse(localStorage.getItem(VENDOR_KEY)||'[]')}catch{return []}};
@@ -2541,7 +2585,9 @@ function jinilV25Calendar(title,onSelect,initial,deliveryBoard=false){
  const details=(key)=>{const daily=orders().filter(o=>o.dueDate===key);const area=el('section','jinil-v25-selected');area.append(el('h3','',key+' 납품예정 · '+daily.length+'건'));if(!daily.length)area.append(el('p','','등록된 납품예정 업체가 없습니다.'));daily.forEach(o=>area.append(info(o)));return area};
  const draw=()=>{wrap.replaceChildren();const nav=el('div','jinil-history-calendar-nav jinil-v25-calendar-nav');const prev=el('button','','‹'),next=el('button','','›');prev.type=next.type='button';prev.onclick=()=>{cursor.setMonth(cursor.getMonth()-1);draw()};next.onclick=()=>{cursor.setMonth(cursor.getMonth()+1);draw()};nav.append(el('strong','',title),prev,el('strong','',cursor.getFullYear()+'년 '+(cursor.getMonth()+1)+'월'),next);wrap.append(nav);
  const grid=el('div','jinil-v25-calendar-grid');['일','월','화','수','목','금','토'].forEach(d=>grid.append(el('div','jinil-v25-weekday',d)));for(let n=0;n<new Date(cursor.getFullYear(),cursor.getMonth(),1).getDay();n++)grid.append(el('div','jinil-v25-blank'));
- for(let d=1;d<=new Date(cursor.getFullYear(),cursor.getMonth()+1,0).getDate();d++){const key=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const cell=el('button','jinil-v25-day'+(chosen===key?' selected':''));cell.type='button';cell.append(el('strong','',String(d)));const daily=orders().filter(o=>o.dueDate===key);daily.slice(0,3).forEach(o=>cell.append(el('span','jinil-v25-company',o.company||'업체명 미입력')));if(daily.length>3)cell.append(el('small','','외 '+(daily.length-3)+'건'));cell.onclick=()=>{chosen=key;if(onSelect){onSelect(key);dialog.close()}else draw()};grid.append(cell)}wrap.append(grid);
+ for(let d=1;d<=new Date(cursor.getFullYear(),cursor.getMonth()+1,0).getDate();d++){const key=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const cell=el('button','jinil-v25-day'+(chosen===key?' selected':''));cell.type='button';cell.append(el('strong','',String(d)));
+ // 납품예정일 선택용 달력에서는 오늘 이전 날짜를 고를 수 없습니다.
+ if(onSelect&&key<jinilV25Date(new Date())){cell.disabled=true;cell.classList.add('jinil-v25-past');cell.title='지난 날짜는 선택할 수 없습니다.'}const daily=orders().filter(o=>o.dueDate===key);daily.slice(0,3).forEach(o=>cell.append(el('span','jinil-v25-company',o.company||'업체명 미입력')));if(daily.length>3)cell.append(el('small','','외 '+(daily.length-3)+'건'));cell.onclick=()=>{chosen=key;if(onSelect){onSelect(key);dialog.close()}else draw()};grid.append(cell)}wrap.append(grid);
  if(deliveryBoard){wrap.append(details(chosen));const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const nextDay=jinilV25Date(tomorrow);const nextSection=details(nextDay);nextSection.classList.add('jinil-v25-tomorrow');nextSection.querySelector('h3').textContent='다음 날 ('+nextDay+') 납품업체 및 납품정보';wrap.append(nextSection)}else{const foot=el('p','jinil-v25-help','날짜를 클릭하면 납품예정일에 적용됩니다.');wrap.append(foot)}
  };draw();dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 }
@@ -2718,11 +2764,23 @@ function renderTestModule(panel,kind,dept){
    if(items.some(x=>!x.material||!x.spec||!x.quantity||!Number.isFinite(Number(x.quantity))||Number(x.quantity)<=0)){alert('각 품목의 소재, 규격, 수량을 올바르게 입력하세요.');return}
    const all=testData();if(!all[targetDept])all[targetDept]={orders:[],stock:[]};const d=all[targetDept];const day=today();const prefix=targetDept==='MC'?'MC':targetDept==='테프론부'?'TF':'PR';const sameDay=(all[targetDept]?.orders||[]).filter(o=>o.orderDate===day);const number=Math.max(0,...sameDay.map(o=>Number(o.dailySeq)||Number(String(o.orderNo||'').match(/-(\d+)$/)?.[1])||Number(String(o.orderNo||'').match(/^(\d+)$/)?.[1])||0))+1;const raw=prefix+'-'+day.replace(/-/g,'')+'-'+String(number).padStart(3,'0');
    if(senderChoice.value==='vendor'&&!selectedVendor){alert('발신자로 사용할 발주 업체를 먼저 선택하세요.');return}if(senderChoice.value==='manual'&&(!senderCompany.value.trim()||!senderPhone.value.trim())){alert('발신자 업체명과 전화번호를 입력하세요.');return}const attachments=await readFiles(file);if(attachments===null)return;const now=new Date();d.orders.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),seq:number,dailySeq:number,orderDate:day,orderNo:raw,department:targetDept,author:members()[loggedEmail]?.name||loggedEmail||'작성자 미확인',authorEmail:loggedEmail||'',updatedISO:'',updatedBy:'',editHistory:[],company:name,vendorId:vendor.id,phone:selectedPhone(),senderType:senderChoice.value,senderCompany:senderCompany.value.trim(),senderPhone:senderPhone.value.trim(),deliveryMethod:delivery.value,deliveryAddress:deliveryAddress.value,dueDate:dueInput.value,items:items.map(x=>({...x,category:'material',unit:x.unit||'EA'})),quantity:items.reduce((sum,x)=>sum+Number(x.quantity),0),memo:special.value,attachments,pushRequested:cb.checked,dispatchState:'pending',createdAt:now.toLocaleString('ko-KR'),createdISO:now.toISOString(),status:'working'});
-   if(saveTestData(all)){company.value='';chosenName.value='';selectedVendor=null;refreshPhones(null);senderChoice.value='jinil';refreshSender();delivery.value='';deliveryAddress.value='';fileSelection.replaceChildren();suggestions.replaceChildren();rows.splice(0);renderItems();special.value='';dueInput.value='';dueValue.textContent='날짜 선택';dueButton.classList.remove('has-date');file.value='';cb.checked=false;refreshNumber();v52Dialog('발주서가 저장되었습니다.',[['발주서 추가 작성',()=>company.focus()],['작성 완료',()=>{selectedDetailFeature='general-orders';renderDetail()}]])}
+   if(saveTestData(all)){try{window.jvDrawPending?.()}catch{}company.value='';chosenName.value='';selectedVendor=null;refreshPhones(null);senderChoice.value='jinil';refreshSender();delivery.value='';deliveryAddress.value='';fileSelection.replaceChildren();suggestions.replaceChildren();rows.splice(0);renderItems();special.value='';dueInput.value='';dueValue.textContent='날짜 선택';dueButton.classList.remove('has-date');file.value='';cb.checked=false;refreshNumber();v52Dialog('발주서가 저장되었습니다.',[['발주서 추가 작성',()=>company.focus()],['작성 완료',()=>{selectedDetailFeature='general-orders';renderDetail()}]])}
   },true);
   if(saveAction&&saveAction.classList){saveAction.classList.add('jinil-order-button','jinil-order-button-primary');const footer=el('div','jinil-order-footer');const author=el('div','jinil-order-author');const member=loggedEmail?members()[loggedEmail]:null;author.textContent='작성자 : '+(member?.name?.trim()||'이름 미등록');footer.append(author);saveAction.parentNode.insertBefore(footer,saveAction);footer.append(saveAction);
    [['테프론','테프론부'],['가공','가공부']].forEach(([label,department])=>{const btn=saveAction.cloneNode(true);btn.textContent=label;btn.type='button';btn.onclick=()=>{targetDept=department;refreshNumber();saveAction.click()};footer.append(btn)});
    saveAction.textContent='생산부';saveAction.addEventListener('click',e=>{if(e.isTrusted){targetDept='MC';refreshNumber()}},true);
+   // 작성한 미발송 발주가 맨 아래에 순서대로 쌓이고, '전체 발주서 발송' 버튼도 여기에서 누릅니다.
+   const stack=el('section','jv-pending-stack');(footer.closest('.test-actions')||footer).after(stack);
+   const drawPending=()=>{stack.replaceChildren();const data=testData();const names={'MC':'생산부','테프론부':'테프론','가공부':'가공'};
+    const pend=Object.entries(data).flatMap(([k,v])=>(v.orders||[]).map(o=>({...o,_k:k}))).filter(o=>o.dispatchState==='pending'&&o.status!=='cancelled').sort((a,b)=>String(a.createdISO||'').localeCompare(String(b.createdISO||'')));
+    stack.append(el('div','jv-pending-head','작성된 미발송 발주 '+pend.length+'건'));
+    const list=el('div','jv-pending-list');stack.append(list);
+    if(!pend.length)list.append(el('div','jv-pending-empty','아직 작성된 미발송 발주가 없습니다.'));
+    pend.forEach((o,i)=>{const row=el('div','jv-pending-row');const parts=Array.from(new Set((o.items||[]).map(x=>String(x.partNumber||'').trim()).filter(Boolean)));row.append(el('span','jv-pending-no',String(i+1)),el('span','jinil-department-tag',names[o.department]||names[o._k]||o._k),el('strong','jv-pending-company',o.company||'업체명 미입력'),el('span','jv-pending-meta',(parts.join(', ')||'품번 없음')+' · '+jvWhen(o)));list.append(row)});
+    const send=el('button','jinil-order-button jinil-order-button-primary jv-send-all','전체 발주서 발송 ('+pend.length+'건)');send.type='button';send.disabled=!pend.length;send.onclick=()=>v52Send(()=>drawPending());stack.append(send);
+    const last=list.lastElementChild;if(last&&stack.dataset.count&&Number(stack.dataset.count)<pend.length){last.classList.add('is-new');last.scrollIntoView({block:'nearest',behavior:'smooth'})}stack.dataset.count=String(pend.length)};
+   window.jvDrawPending=drawPending;drawPending();
+   window.addEventListener('storage',e=>{if(!e.key||e.key===TEST_DATA_KEY)drawPending()});
    }
 
  }else if(kind==='orders'){
@@ -2759,7 +2817,7 @@ function renderTestModule(panel,kind,dept){
     (String(o.orderNo||o.id)+' '+String(o.company||'')+' '+String(o.phone||'')+' '+String(o.seq||'')).toLowerCase().includes(term));
    const makeColumn=(title,mode)=>{
     const included=o=>o.status!=='cancelled'&&(mode==='all'||(mode==='done'?o.status==='done':o.status!=='done'));
-    const col=el('section','order-column');const head=el('div','order-column-head',title+' · '+orders.filter(included).length+'건');
+    const col=el('section','order-column');col.dataset.mode=mode;const head=el('div','order-column-head',title+' · '+orders.filter(included).length+'건');
     const body=el('div','order-column-body');col.append(head,body);
     const subset=orders.filter(included);
     if(!subset.length)body.append(el('div','order-empty',term?'검색 결과가 없습니다.':mode==='all'?'등록된 발주가 없습니다.':mode==='done'?'완료된 발주가 없습니다.':'진행 중인 발주가 없습니다.'));
@@ -2768,14 +2826,15 @@ function renderTestModule(panel,kind,dept){
      const main=el('div','order-row-main');const line=el('div','order-row-line');
      const number=Number(o.dailySeq||o.seq)||Number(String(o.orderNo||'').match(/^JINIL-(\d+)$/)?.[1])||'?';
      line.append(el('span','order-row-company',number+' - '+String(o.company||'업체명 미입력')));
-     if(o.phone)line.append(el('span','order-row-phone',String(o.phone)));
-     main.append(line,el('div','order-row-date',stamp(o)));
+     // 전화번호 자리에 발주 날짜·시간을 표시합니다.
+     line.append(el('span','order-row-phone order-row-when',jvWhen(o)));
+     main.append(line);
      row.append(main,el('span','order-state',statusLabel(o.status)));
      row.onclick=()=>openOrder(o.id,o._sourceDepartment);body.append(row);
     });return col;
    };
    list.append(makeColumn('전체발주','all'),makeColumn('대기/확인','working'),makeColumn('완료','done'));
-   const cancelled=orders.filter(o=>o.status==='cancelled');if(cancelled.length){const col=el('section','order-column');col.append(el('div','order-column-head','취소 목록 · '+cancelled.length+'건'));const body=el('div','order-column-body');col.append(body);cancelled.forEach(o=>{const row=el('button','order-row');row.type='button';row.dataset.status='cancelled';const main=el('div','order-row-main');main.append(el('div','order-row-line',String(o.orderNo||o.id)+' - '+String(o.company||'업체명 미입력')),el('div','order-row-date',stamp(o)));row.append(main,el('span','order-state','취소'));row.onclick=()=>openOrder(o.id);body.append(row)});list.append(col)}
+   const cancelled=orders.filter(o=>o.status==='cancelled');if(cancelled.length){const col=el('section','order-column');col.dataset.mode='cancelled';col.append(el('div','order-column-head','취소 목록 · '+cancelled.length+'건'));const body=el('div','order-column-body');col.append(body);cancelled.forEach(o=>{const row=el('button','order-row');row.type='button';row.dataset.status='cancelled';const main=el('div','order-row-main');const cl=el('div','order-row-line');cl.append(el('span','order-row-company',String(o.company||'업체명 미입력')),el('span','order-row-phone order-row-when',jvWhen(o)));main.append(cl);row.append(main,el('span','order-state','취소'));row.onclick=()=>openOrder(o.id);body.append(row)});list.append(col)}
   }
   function openOrder(id,sourceDepartment){const o=readOrders().find(x=>String(x.id)===String(id)&&(!sourceDepartment||x._sourceDepartment===sourceDepartment));if(!o)return;modal.replaceChildren();
    const headerBar=el('div','jinil-review-header');const heading=el('h2','','발주 상세정보');headerBar.append(heading);modal.append(headerBar);
@@ -2857,6 +2916,9 @@ function renderTestModule(panel,kind,dept){
    const next=isDone?'working':'done';
    const statusName=isDone?'완료 취소':'완료';
    makeButton('닫기',close,'jinil-order-close');
+   if(state==='cancelled'){if(!dialog.open)dialog.showModal();return}
+   // 부서에서 '발주 확인'을 누르면 상태가 '확인'으로 바뀌고 총무부 화면에도 반영됩니다.
+   if(state==='working')makeButton('발주 확인',()=>{if(updateStatus(id,'checked',o._sourceDepartment))close();else jinilNoticeModal('상태 변경에 실패했습니다. 다시 시도해 주세요.')},'jinil-order-status-blue');
    makeButton(statusName,()=>{
     const msg=isDone?'완료 상태를 취소하고 미완료로 되돌리시겠습니까?':'이 발주 작업을 완료 처리하시겠습니까?';
     jinilConfirmModal(msg,()=>{
@@ -2877,7 +2939,7 @@ function renderGeneralOrders(panel,dept){
  const rangeMode=!!v49Dept(dept);let rangeStart,rangeEnd,exportRows=[];
  const root=el('div','jinil-general-orders');panel.append(root);
  const top=el('div','jinil-general-orders-top');root.append(top);
- const total=el('span','jinil-general-orders-total');const prominentDate=el('strong','jinil-v16-current-date');top.append(prominentDate,total);let sendButton;if(dept==='general'){sendButton=el('button','jinil-order-button jinil-order-button-primary','전체 발주서 발송');sendButton.type='button';sendButton.style.cssText='font-size:20px;min-height:48px;padding:12px 24px;';top.append(sendButton);sendButton.onclick=()=>v52Send(()=>render());}
+ const total=el('span','jinil-general-orders-total');const prominentDate=el('strong','jinil-v16-current-date');top.append(prominentDate,total);let sendButton;/* '전체 발주서 발송' 버튼은 발주서 작성 화면 맨 아래로 옮겼습니다. */
  const toolbar=el('div','jinil-general-orders-toolbar');root.append(toolbar);
  const search=el('input');search.type='search';search.placeholder='발주번호 · 업체명 · 전화번호 · 소재명 검색';search.setAttribute('aria-label','발주 검색');toolbar.append(search);
  const tabs=el('div','jinil-general-orders-tabs');toolbar.append(tabs);
@@ -2969,7 +3031,10 @@ function renderGeneralOrders(panel,dept){
  const filters=v49Dept(dept)?[['전체','all']]:[['전체','all'],['생산부','mc'],['테프론','teflon'],['가공','process']];let active='all';
  const tableWrap=el('div','jinil-general-orders-scroll');root.append(tableWrap);
  const table=el('table','jinil-general-orders-table');tableWrap.append(table);
- const head=el('thead'),hr=el('tr');['발주번호 / 업체','품목','상태','발주일','납기예정일'].forEach(x=>hr.append(el('th','',x)));head.append(hr);table.append(head);
+ const head=el('thead'),hr=el('tr');
+ // 발주번호는 빼고, 총무부는 발송 여부를 맨 앞에, 업체명 다음에 품번을 둡니다.
+ const columns=dept==='general'?['발송','업체명','품번','품목','상태','발주일','납기예정일']:['업체명','품번','품목','상태','발주일','납기예정일'];
+ columns.forEach(x=>hr.append(el('th','',x)));head.append(hr);table.append(head);table.classList.add('jv-orders-table');if(dept==='general')table.classList.add('jv-has-send');
  const body=el('tbody');table.append(body);
  const statusName=s=>s==='checked'?'확인':s==='done'?'완료':s==='cancelled'?'취소':'대기';
  const dateText=o=>{const raw=o.createdISO||o.createdAt||'';const d=new Date(raw);return raw&&!isNaN(d)?d.toLocaleDateString('ko-KR'):String(raw||'—')};
@@ -3009,13 +3074,15 @@ function renderGeneralOrders(panel,dept){
   toolsBar.append(zoom,filesBtn,historyBtn);modal.insertBefore(toolsBar,modal.children[1]||null);
   const actions=el('div','test-actions');
   // 발주 취소 권한은 총무부의 별도 '발주목록' 화면에만 둡니다.
-  if(!v49Dept(dept)&&o.status!=='cancelled'){
-   const cancelOrder=el('button','','발주 취소');cancelOrder.type='button';
+  // 완료된 발주는 취소할 수 없습니다.
+  if(!v49Dept(dept)&&o.status!=='cancelled'&&o.status!=='done'){
+   const cancelOrder=el('button','jinil-danger-button','발주 취소');cancelOrder.type='button';
    cancelOrder.onclick=()=>{
     jinilConfirmModal('발주번호: '+String(o.orderNo||o.id)+'\n업체명: '+String(o.company||'')+'\n\n이 발주를 취소하시겠습니까?\n취소된 발주는 삭제되지 않고 취소 목록에 보관됩니다.',()=>{
     const data=testData(),orders=data?.[o._department]?.orders||data?.[dept]?.orders;
     const current=Array.isArray(orders)?orders.find(x=>String(x.id)===String(o.id)):null;
     if(!current||current.status==='cancelled'){detailDialog.close();render();return}
+    if(current.status==='done'){detailDialog.close();jinilNoticeModal('완료된 발주는 취소할 수 없습니다.');render();return}
     OrderRepository.transition(current,'cancelled');
     if(saveTestData(data)){detailDialog.close();render()}
     },'발주 취소 확인');
@@ -3032,9 +3099,12 @@ function renderGeneralOrders(panel,dept){
   const term=search.value.trim().toLocaleLowerCase(),all=read();
   const rows=all.filter(o=>(active==='all'||o._department===({mc:'MC',teflon:'테프론부',process:'가공부'}[active]))&&(statusFilter==='all'||(o.status||'working')===statusFilter)&&[o.orderNo,o.id,o.company,o.phone,...(o.items||[]).map(i=>i.material)].join(' ').toLocaleLowerCase().includes(term));
   exportRows=rows;const shownDate=revisedMode?revisedStart+' ~ '+revisedEnd:rangeMode?rangeStart+' ~ '+rangeEnd:(dayPicker.value||localDay());prominentDate.textContent=shownDate;total.textContent=shownDate+' · 총 '+rows.length+'건';if(sendButton){const n=allDatedOrders().filter(o=>o.dispatchState==='pending'&&o.status!=='cancelled').length;sendButton.textContent='전체 발주서 발송 ('+n+'건)';sendButton.disabled=!n;}
-  if(!rows.length){const tr=el('tr'),td=el('td','jinil-general-orders-empty','선택한 날짜에 표시할 발주가 없습니다.');td.colSpan=5;tr.append(td);body.append(tr);return}
+  if(!rows.length){const tr=el('tr'),td=el('td','jinil-general-orders-empty','선택한 날짜에 표시할 발주가 없습니다.');td.colSpan=columns.length;tr.append(td);body.append(tr);return}
   rows.forEach(o=>{const tr=el('tr','jinil-general-orders-row');tr.tabIndex=0;tr.setAttribute('role','button');tr.title='발주 상세정보 보기';tr.draggable=false;tr.dataset.orderId=String(o.id);
-   const identity=el('td'),name=el('strong','',o.orderNo||String(o.id||'—'));const deptLabel=({'MC':'생산부','테프론부':'테프론','가공부':'가공'}[o._department]||o._department||'부서 미지정');const departmentBadge=el('span','jinil-department-tag',deptLabel);identity.append(departmentBadge,name,el('div','',o.company||'업체명 미입력'));if(dept==='general')identity.append(el('div','',o.dispatchState==='pending'?'미발송':'발송완료'));tr.append(identity);
+   const deptLabel=({'MC':'생산부','테프론부':'테프론','가공부':'가공'}[o._department]||o._department||'부서 미지정');
+   if(dept==='general'){const sent=o.dispatchState!=='pending';tr.classList.add(o.status==='cancelled'?'jv-row-cancelled':sent?'jv-row-sent':'jv-row-pending');const st=el('td','jv-send-cell');st.append(el('span','jv-send-badge '+(sent?'sent':'pending'),sent?'발송완료':'미발송'));tr.append(st)}
+   const identity=el('td','jv-company-cell');const name=el('strong','jv-company',o.company||'업체명 미입력');identity.append(name,el('span','jinil-department-tag',deptLabel));tr.append(identity);
+   const parts=Array.from(new Set((o.items||[]).map(i=>String(i.partNumber||'').trim()).filter(Boolean)));tr.append(el('td','jv-part-cell'+(parts.length?'':' is-none'),parts.length?parts.join(', '):'없음'));
    tr.append(el('td','',(o.items||[]).map(i=>i.material).filter(Boolean).join(', ')||'—'));
    const status=el('td');status.append(el('span','jinil-general-status '+(o.status||'working'),statusName(o.status)));tr.append(status);
    tr.append(el('td','',dateText(o)));const due=el('td');
@@ -3159,7 +3229,7 @@ function v62Entries(id){return (id==='process'?[['v62-write','소재발주/확�
 function v67Receive(panel,dept,heading){
  const key='jinil-v62-requests',names={general:'총무부',mc:'생산부',teflon:'테프론부'};
  const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
- const exists=r=>Object.entries(testData()).some(([k,d])=>k===r.sourceKey&&(d.orders||[]).some(o=>String(o.id)===String(r.sourceId)&&v49OrderDept(o,k)==='가공부'&&o.dispatchState==='sent'&&o.status!=='cancelled'));
+ const exists=r=>jvV62Visible(r);
  panel.classList.add('v67-receive-panel');v51LockButton(heading,dept);
  const root=el('div','test-module v67-receive-root'),c=el('section','test-card');panel.append(root);root.append(c);
  const toolbar=el('div','order-toolbar'),search=el('input');search.type='search';search.placeholder='발주번호 · 업체명 · 품목 검색';search.setAttribute('aria-label',search.placeholder);toolbar.append(search);c.append(toolbar);
@@ -3190,7 +3260,7 @@ function v62Render(panel,kind,dept,heading){
  const label=(t,x)=>{const l=el('label','',t);l.append(x);return l};
  const originals=()=>Object.entries(testData()).flatMap(([k,d])=>(d.orders||[]).filter(o=>v49OrderDept(o,k)==='가공부'&&o.dispatchState==='sent'&&o.status!=='cancelled').map(o=>({...o,sourceKey:k}))); 
  const dateOf=o=>o.orderDate||orderLocalDate(o.createdISO||o.createdAt||'');
- const exists=r=>originals().some(o=>o.sourceKey===r.sourceKey&&String(o.id)===String(r.sourceId));
+ const exists=r=>kind==="v62-list"?jvV62Visible(r):originals().some(o=>o.sourceKey===r.sourceKey&&String(o.id)===String(r.sourceId));
  const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();
  let selected=null,filter='all',items=[],updateHistory=()=>{},due,send;
  const top=el('div','v62-bar');const start=input('date',today()),end=input('date',today());top.append(label('조회 시작일',start),label('종료일',end),btn('확인',()=>{if(!start.value||!end.value||start.value>end.value){alert('조회 기간을 확인하세요.');return}draw()}));root.append(top);
@@ -3461,8 +3531,22 @@ const v51Seen=new Set();let v51Pending=[];
 function v51Arrival(dept,id,type='order'){if(!loggedEmail||v49Dept(activeDetailId)!==dept||!$('detail').classList.contains('active')||v51Seen.has(id))return;v51Seen.add(id);v51Pending.push({dept,id});v51ShowArrival();}
 function v63Notify(r){const m={type:'material',dept:v49Dept(r.target),id:r.id};v51Channel?.postMessage(m);v51Arrival(m.dept,m.id,'material');}
 function v63Read(k,f){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch{return f}}
-function v63Collect(){if(!loggedEmail||!$('detail').classList.contains('active'))return [];const dept=v49Dept(activeDetailId),seen=v63Read('jinil-v63-seen:'+loggedEmail,{});const material=v63Read('jinil-v62-requests',[]).filter(r=>r.target===activeDetailId&&r.status!=='draft'&&r.sentAt).map(r=>({dept,id:r.id,type:'material',stamp:r.sentAt,info:r.orderNo+' / '+r.company+' · '+r.items.map(i=>i.name+' × '+i.qty).join(', ')}));const orders=Object.entries(testData()).flatMap(([k,v])=>(v.orders||[]).filter(o=>dept&&o.dispatchState==='sent'&&o.dispatchedISO&&v49OrderDept(o,k)===dept).map(o=>({dept,id:o.id,type:'order',stamp:o.dispatchedISO,info:(o.orderNo||o.id)+' / '+(o.company||'')})));return [...orders,...material].filter(x=>!seen[x.type+':'+x.id]).sort((a,b)=>String(a.stamp).localeCompare(String(b.stamp)));}
-function v51ShowArrival(){const rows=v63Collect();let dlg=$('v51-arrival');if(!rows.length){if(dlg){dlg.close();dlg.remove()}return}if(!dlg&&document.querySelector('dialog[open]'))return;const signature=rows.map(x=>x.type+':'+x.id).join('|');if(dlg?.dataset.signature===signature)return;let list,finish;if(!dlg){dlg=el('dialog','v51-arrival v63-arrival');dlg.id='v51-arrival';list=el('div','v63-alert-list');finish=el('button','jinil-order-status-green','완료');finish.type='button';dlg.append(el('h2','','신규 업무 요청 알림'),list);document.body.append(dlg);dlg.addEventListener('cancel',e=>e.preventDefault());dlg.showModal()}else{list=dlg.querySelector('.v63-alert-list');finish=dlg.querySelector('button.v63-finish')}dlg.dataset.signature=signature;let destination=dlg.dataset.destination||'';list.replaceChildren();for(const x of rows){const card=el('section','v63-alert-card');card.append(el('h3','',x.type==='material'?'소재 요청이 도착하였습니다.':'발주서가 도착하였습니다.'),el('p','',x.info));const btn=el('button','jinil-order-status-green',x.type==='material'?'입고확인':'발주 확인');btn.type='button';btn.onclick=()=>{destination=x.type==='material'?'v62-list':'orders';dlg.dataset.destination=destination;btn.textContent='✓ '+(x.type==='material'?'입고확인':'발주 확인')};card.append(btn);list.append(card)}finish.classList.add('v63-finish');finish.textContent='완료 ('+rows.length+'건)';list.append(finish);finish.hidden=false;finish.onclick=()=>{const key='jinil-v63-seen:'+loggedEmail,seen=v63Read(key,{});for(const x of rows)seen[x.type+':'+x.id]=true;try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){alert('알림 확인 저장 실패');return}dlg.close();dlg.remove();v51Pending=[];if(destination&&!v51Locked()){selectedDetailFeature=destination;renderDetail()}v51ShowArrival()};}
+function v63Collect(){if(!loggedEmail||!$('detail').classList.contains('active'))return [];const dept=v49Dept(activeDetailId),seen=v63Read('jinil-v63-seen:'+loggedEmail,{});const names={general:'총무부',mc:'생산부',teflon:'테프론부',process:'가공부'};const tm=x=>{const t=new Date(x);return isNaN(t)?'':String(t.getMonth()+1).padStart(2,'0')+'.'+String(t.getDate()).padStart(2,'0')+' '+t.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})};const material=v63Read('jinil-v62-requests',[]).filter(r=>r.target===activeDetailId&&r.status!=='draft'&&r.sentAt).map(r=>({dept,id:r.id,type:'material',stamp:r.sentAt,title:String(r.company||'소재 요청'),sub:'소재 요청 · '+(r.items||[]).map(i=>i.name+' × '+i.qty).join(', ')+' · '+tm(r.sentAt),info:r.orderNo+' / '+r.company}));const orders=Object.entries(testData()).flatMap(([k,v])=>(v.orders||[]).filter(o=>dept&&o.dispatchState==='sent'&&o.dispatchedISO&&o.status!=='cancelled'&&v49OrderDept(o,k)===dept).map(o=>({dept,id:o.id,src:k,type:'order',stamp:o.dispatchedISO,title:String(o.company||'업체명 미입력'),sub:[(o.items||[]).map(i=>i.material).filter(Boolean).join(', '),o.dueDate?'납기 '+String(o.dueDate).slice(5).replace('-','.'):'',tm(o.createdISO||o.dispatchedISO)].filter(Boolean).join(' · '),info:(o.orderNo||o.id)+' / '+(o.company||'')})));return [...orders,...material].filter(x=>!seen[x.type+':'+x.id]).sort((a,b)=>String(a.stamp).localeCompare(String(b.stamp)));}
+function v51ShowArrival(){const rows=v63Collect();let dlg=$('v51-arrival');if(!rows.length){if(dlg){dlg.close();dlg.remove()}return}if(!dlg&&document.querySelector('dialog[open]'))return;const signature=rows.map(x=>x.type+':'+x.id).join('|');if(dlg?.dataset.signature===signature)return;
+ // 새 발주 알림: 다른 확인창과 같은 모양. '발주 확인'을 누르면 실제 상태가 '확인'으로 바뀝니다.
+ if(!dlg){dlg=el('dialog','jinil-shared-modal v63-arrival');dlg.id='v51-arrival';document.body.append(dlg);dlg.addEventListener('cancel',e=>e.preventDefault());dlg.showModal()}
+ dlg.dataset.signature=signature;dlg.replaceChildren();const panel=el('div','jinil-shared-modal-panel v63-panel');dlg.append(panel);
+ const hasOrder=rows.some(x=>x.type==='order');
+ panel.append(el('h2','jinil-shared-modal-title','새 '+(hasOrder?'발주':'소재 요청')+' '+rows.length+'건이 도착했습니다'));
+ const list=el('div','v63-alert-list');panel.append(list);const done=new Set();
+ const markSeen=xs=>{const key='jinil-v63-seen:'+loggedEmail,seen=v63Read(key,{});for(const x of xs)seen[x.type+':'+x.id]=true;try{localStorage.setItem(key,JSON.stringify(seen))}catch{}};
+ const confirmOne=x=>{if(x.type==='order'){const all=testData();const o=(all[x.src]?.orders||[]).find(y=>String(y.id)===String(x.id));if(o&&(o.status||'working')==='working'){OrderRepository.transition(o,'checked');if(!saveTestData(all))return false}}else{try{const all=v63Read('jinil-v62-requests',[]);const r=all.find(y=>y.id===x.id);if(r&&r.status==='waiting'){r.status='checked';r.checkedAt=new Date().toISOString();localStorage.setItem('jinil-v62-requests',JSON.stringify(all))}}catch{return false}}done.add(x.type+':'+x.id);return true};
+ for(const x of rows){const card=el('div','v63-alert-card');const text=el('div','v63-alert-text');text.append(el('div','v63-alert-title',x.title),el('div','v63-alert-sub',x.sub||x.info));const btn=el('button','primary',x.type==='material'?'입고 확인':'발주 확인');btn.type='button';btn.onclick=()=>{if(!confirmOne(x)){jinilNoticeModal('상태 변경에 실패했습니다. 다시 시도해 주세요.');return}card.classList.add('is-done');btn.replaceWith(el('span','v63-alert-ok','✓ 확인됨'))};card.append(text,btn);list.append(card)}
+ const actions=el('div','jinil-shared-modal-actions');const later=el('button','','닫기');later.type='button';const all=el('button','primary','모두 확인');all.type='button';actions.append(later,all);panel.append(actions);
+ const finish=dest=>{markSeen(rows);dlg.close();dlg.remove();v51Pending=[];if(dest&&!v51Locked()){selectedDetailFeature=dest;renderDetail()}v51ShowArrival()};
+ later.onclick=()=>finish(done.size?(rows.some(x=>x.type==='order')?'orders':'v62-list'):'');
+ all.onclick=()=>{for(const x of rows)if(!done.has(x.type+':'+x.id)&&!confirmOne(x)){jinilNoticeModal('상태 변경에 실패했습니다. 다시 시도해 주세요.');return}finish(hasOrder?'orders':'v62-list')};
+ all.focus();}
 
 if(v51Channel)v51Channel.onmessage=e=>{const m=e.data;if(m?.type==='password'&&['mc','teflon','process'].includes(m.id))v51Passwords[m.id]=m.value;if(m?.type==='order'||m?.type==='material')v51Arrival(m.dept,m.id,m.type);if(m?.type==='order-reset'){v51Pending=[];v51Seen.clear();const a=$('v51-arrival');if(a){a.close();a.remove()}if(activeDetailId&&$('detail').classList.contains('active'))renderDetail()}};
 function v64Departments(){return [['general','총무부'],['mc','생산부'],['process','가공부'],['teflon','테프론부']]}
@@ -3661,14 +3745,21 @@ function jinilWheelHtml(html){
   const largeAdmin=LIVE_ID('v32MainAdmin');
   if(largeAdmin)largeAdmin.hidden=jinilLiveRole!=='super_admin';
  }
- const jvMode=signup=>{
-  LIVE_ID('jinil-live-login').hidden=signup;LIVE_ID('jinil-live-signup').hidden=!signup;
-  LIVE_ID('jv187-to-signup').parentElement.hidden=signup;
+ const jvMode=mode=>{
+  // mode: false/'login' · true/'signup' · 'pw'(비밀번호 변경 요청)
+  const m=mode===true?'signup':mode==='pw'?'pw':'login';
+  LIVE_ID('jinil-live-login').hidden=m!=='login';LIVE_ID('jinil-live-signup').hidden=m!=='signup';LIVE_ID('jv187-pw-form').hidden=m!=='pw';
+  LIVE_ID('jv187-to-signup').parentElement.hidden=m!=='login';
   const h=gate.querySelector('.jv-form h2'),sub=gate.querySelector('.jv-sub');
-  if(h)h.textContent=signup?'회원가입':'로그인';
-  if(sub)sub.textContent=signup?'가입할 부서를 선택하세요. 이 컴퓨터는 선택한 부서 화면으로 열립니다.':'진일에 등록한 회원 계정으로 접속하세요.';
+  if(h)h.textContent=m==='signup'?'회원가입':m==='pw'?'비밀번호 변경 요청':'로그인';
+  if(sub)sub.textContent=m==='signup'?'가입할 부서를 선택하세요. 이 컴퓨터는 선택한 부서 화면으로 열립니다.':m==='pw'?'관리자 승인 후 새 비밀번호를 설정합니다.':'진일에 등록한 회원 계정으로 접속하세요.';
   msg('');
  };
+ const jvAccount=async body=>{const url=LIVE_ID('jinil-live-url').value.trim().replace(/\/$/,''),key=LIVE_ID('jinil-live-key').value.trim();const res=await fetch(url+'/functions/v1/jinil-account',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+key},body:JSON.stringify(body)});let out={};try{out=await res.json()}catch{}if(!res.ok)throw Error(out.error||('서버 응답 '+res.status));return out};
+ LIVE_ID('jv187-to-pw').onclick=()=>{jvMode('pw');LIVE_ID('jv187-pw-email').value=LIVE_ID('jinil-live-email').value}; 
+ LIVE_ID('jv187-pw-back').onclick=()=>jvMode(false);
+ LIVE_ID('jv187-pw-request').onclick=async()=>{const email=LIVE_ID('jv187-pw-email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('이메일을 정확히 입력하세요.');return}msg('요청 중…');try{const r=await jvAccount({action:'request',email});msg(r.message||'요청되었습니다. 관리자 승인을 기다리세요.')}catch(err){msg('요청 오류: '+err.message)}};
+ LIVE_ID('jv187-pw-form').onsubmit=async e=>{e.preventDefault();const email=LIVE_ID('jv187-pw-email').value.trim().toLowerCase(),pw=LIVE_ID('jv187-pw-new').value,pw2=LIVE_ID('jv187-pw-new2').value;if(!email){msg('이메일을 입력하세요.');return}if(pw.length<8){msg('새 비밀번호는 8자 이상이어야 합니다.');return}if(pw!==pw2){msg('새 비밀번호 확인이 일치하지 않습니다.');return}msg('변경 중…');try{await jvAccount({action:'reset',email,password:pw});LIVE_ID('jv187-pw-new').value=LIVE_ID('jv187-pw-new2').value='';jvMode(false);LIVE_ID('jinil-live-email').value=email;msg('비밀번호가 변경되었습니다. 새 비밀번호로 로그인하세요.')}catch(err){msg('변경 오류: '+err.message)}};
  LIVE_ID('jv187-to-signup').onclick=()=>jvMode(true);
  LIVE_ID('jv187-to-login').onclick=()=>jvMode(false);
  LIVE_ID('jinil-live-signup').onsubmit=async e=>{
@@ -3987,6 +4078,8 @@ new MutationObserver(()=>{if(!sc.hidden)draw()}).observe(sc,{attributes:true,att
 <script src="common/jinil-memo-v187.js"></script>
 <script src="common/jinil-dock-v187.js"></script>
 <script src="jinil-notifications.js"></script>
+<link rel="stylesheet" href="./jinil-unified-v187.css">
+<script src="./common/jinil-due-guard-v187.js"></script>
 </body></html>
 <!--
 주의 - 라이브러리 폴더에서 규칙조건 폴더에 규칙조건 파일을 가져와서

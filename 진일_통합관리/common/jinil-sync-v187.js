@@ -137,7 +137,7 @@ async function flush(){
   for(const [k,r] of upd){
    const patch=isGA()?{payload:r.payload,dept:r.dept,state:r.state}:{payload:r.payload};
    const {data,error}=await sb.from(T).update(patch).eq('key',k).select('key');
-   if(error){if(/permission|policy|row-level|바꿀 수 없/i.test(error.message||'')){rejected=true;continue}throw error}
+   if(error){if(/permission|policy|row-level|바꿀 수 없|할 수 없/i.test(error.message||'')){rejected=true;continue}throw error}
    if(!data||!data.length){rejected=true;continue}
    const s=server.get(k);server.set(k,meta({kind:s.kind,dept:patch.dept??s.dept,state:patch.state??s.state,payload:r.payload}));
   }

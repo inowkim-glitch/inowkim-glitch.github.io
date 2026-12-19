@@ -1,0 +1,155 @@
+/* 진일 통합관리 V1.8.7 — 전체 화면 공통 디자인 (마지막에 불러와 모든 화면에 같은 규칙 적용)
+   색: 진한 초록은 '누를 버튼 하나'에만. 나머지 색은 상태 뜻으로만.
+   대기 노랑 · 확인 파랑 · 완료/발송 초록 · 미발송 붉은색 · 취소 회색
+   글자: 화면 제목 22 · 구역 제목 18 · 핵심 정보 16~17 · 보조 정보 13 */
+:root{
+ --jv-green:#214d36;--jv-green-hover:#183a29;--jv-ink:#1d2a23;--jv-sub:#5f6d65;--jv-line:#d9e2dc;--jv-line-strong:#b9c7be;--jv-surface:#ffffff;--jv-bg:#f5f7f5;
+ --jv-wait-bg:#faeeda;--jv-wait-line:#efb757;--jv-wait-ink:#6b3f07;
+ --jv-check-bg:#e6f1fb;--jv-check-line:#85b7eb;--jv-check-ink:#0c447c;
+ --jv-done-bg:#eaf3de;--jv-done-line:#97c459;--jv-done-ink:#27500a;
+ --jv-pend-bg:#fcebeb;--jv-pend-line:#f09595;--jv-pend-ink:#791f1f;
+ --jv-cancel-bg:#efefef;--jv-cancel-line:#b3b3b3;--jv-cancel-ink:#444;
+ --jv-radius:10px
+}
+
+/* ── 버튼 3종류: 주 버튼(초록) / 보통(흰색 테두리) / 위험(붉은 테두리) ── */
+.jinil-order-button,.jinil-shared-modal-actions button,#detail .test-actions button,.jinil-order-close{border-radius:var(--jv-radius)!important}
+.jinil-order-button-primary,.jinil-shared-modal-actions button.primary,.jinil-order-status-green,.jv-send-all{background:var(--jv-green)!important;border:1px solid var(--jv-green)!important;color:#fff!important;font-weight:700!important}
+.jinil-order-button-primary:hover:not(:disabled),.jinil-shared-modal-actions button.primary:hover,.jinil-order-status-green:hover,.jv-send-all:hover:not(:disabled){background:var(--jv-green-hover)!important}
+.jinil-order-button-outline,.jinil-shared-modal-actions button:not(.primary),.jinil-order-close,.jinil-order-status-revert{background:var(--jv-surface)!important;border:1px solid var(--jv-line-strong)!important;color:var(--jv-ink)!important;font-weight:600!important}
+.jinil-order-status-blue{background:var(--jv-check-bg)!important;border:1px solid var(--jv-check-line)!important;color:var(--jv-check-ink)!important;font-weight:700!important}
+.jinil-danger-button{background:var(--jv-surface)!important;border:1px solid #e24b4a!important;color:#a32d2d!important;font-weight:700!important}
+.jinil-order-button:disabled,.jv-send-all:disabled{background:#eef1ef!important;border-color:var(--jv-line)!important;color:#8a958f!important;cursor:not-allowed}
+
+/* ── 탭/필터: 선택된 탭은 진한 칠 대신 연한 바탕 + 초록 밑줄 ── */
+.jinil-order-dept-filters .jinil-order-dept-filter{background:var(--jv-surface)!important;border:1px solid var(--jv-line)!important;color:var(--jv-sub)!important;font-size:19px!important;font-weight:600!important;min-height:48px!important;border-radius:var(--jv-radius)!important;box-shadow:none!important}
+.jinil-order-dept-filters .jinil-order-dept-filter.active{background:#edf4ef!important;color:var(--jv-green)!important;border-color:var(--jv-green)!important;box-shadow:inset 0 -3px 0 var(--jv-green)!important;font-weight:800!important}
+#detail .jinil-general-orders button.active,#detail [class*="tabs"] button.active{background:#edf4ef!important;color:var(--jv-green)!important;border-color:var(--jv-green)!important;box-shadow:inset 0 -3px 0 var(--jv-green)!important}
+
+/* ── 부서 발주 목록 확인: 칸마다 색 구분 ── */
+.order-column{border:1px solid var(--jv-line)!important;border-radius:12px!important;background:var(--jv-surface)!important;overflow:hidden}
+.order-column-head{font-size:16px!important;font-weight:700!important;padding:10px 14px!important;border-bottom:1px solid var(--jv-line)!important;background:#f1f3f2!important;color:var(--jv-ink)!important}
+.order-column[data-mode="working"]{border-color:var(--jv-wait-line)!important}
+.order-column[data-mode="working"] .order-column-head{background:var(--jv-wait-bg)!important;color:var(--jv-wait-ink)!important;border-color:var(--jv-wait-line)!important}
+.order-column[data-mode="done"]{border-color:var(--jv-done-line)!important}
+.order-column[data-mode="done"] .order-column-head{background:var(--jv-done-bg)!important;color:var(--jv-done-ink)!important;border-color:var(--jv-done-line)!important}
+.order-column[data-mode="cancelled"] .order-column-head{background:var(--jv-cancel-bg)!important;color:var(--jv-cancel-ink)!important}
+.order-row{border:1px solid var(--jv-line)!important;border-radius:var(--jv-radius)!important;background:var(--jv-surface)!important;box-shadow:none!important}
+.order-row:hover{border-color:var(--jv-line-strong)!important;background:#fafcfb!important}
+.order-row-company{font-size:17px!important;font-weight:700!important;color:var(--jv-ink)!important}
+.order-row-phone,.order-row-when{font-size:13px!important;font-weight:500!important;color:var(--jv-sub)!important}
+.order-state{font-size:13px!important;font-weight:700!important;border-radius:7px;padding:4px 10px;background:var(--jv-wait-bg);color:var(--jv-wait-ink)!important;border:1px solid var(--jv-wait-line)}
+.order-row[data-status="checked"] .order-state{background:var(--jv-check-bg);color:var(--jv-check-ink)!important;border-color:var(--jv-check-line)}
+.order-row[data-status="done"] .order-state,.order-row[data-status="received"] .order-state{background:var(--jv-done-bg);color:var(--jv-done-ink)!important;border-color:var(--jv-done-line)}
+.order-row[data-status="cancelled"] .order-state{background:var(--jv-cancel-bg);color:var(--jv-cancel-ink)!important;border-color:var(--jv-cancel-line)}
+.order-row[data-status="cancelled"] .order-row-company{color:var(--jv-sub)!important;text-decoration:line-through}
+
+/* ── 상태 표시(모든 표 공통) ── */
+.jinil-general-status{border-radius:7px!important;padding:4px 10px!important;font-size:13px!important;font-weight:700!important;background:var(--jv-wait-bg)!important;color:var(--jv-wait-ink)!important;border:1px solid var(--jv-wait-line)}
+.jinil-general-status.checked{background:var(--jv-check-bg)!important;color:var(--jv-check-ink)!important;border-color:var(--jv-check-line)}
+.jinil-general-status.done{background:var(--jv-done-bg)!important;color:var(--jv-done-ink)!important;border-color:var(--jv-done-line)}
+.jinil-general-status.cancelled{background:var(--jv-cancel-bg)!important;color:var(--jv-cancel-ink)!important;border-color:var(--jv-cancel-line)}
+.jinil-department-tag{font-size:12px!important;font-weight:600!important;border:1px solid var(--jv-line-strong)!important;background:#f4f6f5!important;color:var(--jv-sub)!important;border-radius:6px!important;padding:2px 7px!important;margin-left:6px;vertical-align:middle}
+
+/* ── 발주 목록 검색 표: 발송 여부 · 업체명 · 품번, 줄 전체 색 ── */
+#detail table.jv-orders-table{table-layout:fixed!important;width:100%!important;min-width:0!important;border-collapse:separate!important;border-spacing:0 6px!important;border:0!important;font-size:15px!important}
+table.jv-orders-table thead th{width:auto!important;font-size:13px!important;font-weight:700!important;color:var(--jv-sub)!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--jv-line)!important;padding:8px 10px!important;height:auto!important;text-align:left!important}
+table.jv-orders-table.jv-has-send th:nth-child(1){width:10%!important}table.jv-orders-table.jv-has-send th:nth-child(2){width:22%!important}table.jv-orders-table.jv-has-send th:nth-child(3){width:13%!important}table.jv-orders-table.jv-has-send th:nth-child(4){width:19%!important}table.jv-orders-table.jv-has-send th:nth-child(5){width:10%!important}table.jv-orders-table.jv-has-send th:nth-child(6){width:13%!important}table.jv-orders-table.jv-has-send th:nth-child(7){width:13%!important}
+table.jv-orders-table:not(.jv-has-send) th:nth-child(1){width:26%!important}table.jv-orders-table:not(.jv-has-send) th:nth-child(2){width:15%!important}table.jv-orders-table:not(.jv-has-send) th:nth-child(3){width:21%!important}table.jv-orders-table:not(.jv-has-send) th:nth-child(4){width:12%!important}table.jv-orders-table:not(.jv-has-send) th:nth-child(5){width:13%!important}table.jv-orders-table:not(.jv-has-send) th:nth-child(6){width:13%!important}
+table.jv-orders-table tbody td{background:var(--jv-surface);border-top:1px solid var(--jv-line)!important;border-bottom:1px solid var(--jv-line)!important;border-left:0!important;border-right:0!important;padding:12px 10px!important;text-align:left!important;color:var(--jv-ink);font-size:15px!important;vertical-align:middle}
+table.jv-orders-table tbody td:first-child{border-left:1px solid var(--jv-line)!important;border-radius:var(--jv-radius) 0 0 var(--jv-radius)}
+table.jv-orders-table tbody td:last-child{border-right:1px solid var(--jv-line)!important;border-radius:0 var(--jv-radius) var(--jv-radius) 0}
+table.jv-orders-table tr.jv-row-sent td{background:var(--jv-done-bg)!important;border-color:var(--jv-done-line)!important;color:var(--jv-done-ink)}
+table.jv-orders-table tr.jv-row-pending td{background:var(--jv-pend-bg)!important;border-color:var(--jv-pend-line)!important;color:var(--jv-pend-ink)}
+table.jv-orders-table tr.jv-row-cancelled td{background:var(--jv-cancel-bg)!important;border-color:var(--jv-cancel-line)!important;color:var(--jv-cancel-ink)}
+table.jv-orders-table tr.jinil-general-orders-row:hover td{filter:brightness(.98)}
+.jv-company{display:inline;font-size:17px!important;font-weight:800!important;color:inherit}
+.jv-part-cell.is-none{color:var(--jv-sub)!important}
+.jv-send-badge{display:inline-block;border-radius:7px;padding:4px 10px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.jv-send-badge.sent{background:#3b6d11}.jv-send-badge.pending{background:#d64545}
+.jinil-general-orders-empty{text-align:center!important;color:var(--jv-sub)!important;padding:18px!important}
+
+/* ── 발주서 작성 맨 아래: 미발송 발주 쌓임 + 전체 발주서 발송 ── */
+.jv-pending-stack{margin-top:18px;border-top:1px solid var(--jv-line);padding-top:14px;display:grid;gap:10px}
+.jv-pending-head{font-size:16px;font-weight:700;color:var(--jv-ink)}
+.jv-pending-list{display:grid;gap:6px}
+.jv-pending-empty{color:var(--jv-sub);font-size:14px;padding:10px;border:1px dashed var(--jv-line-strong);border-radius:var(--jv-radius);text-align:center}
+.jv-pending-row{display:flex;align-items:center;gap:10px;background:var(--jv-pend-bg);border:1px solid var(--jv-pend-line);color:var(--jv-pend-ink);border-radius:var(--jv-radius);padding:9px 12px}
+.jv-pending-row.is-new{outline:2px solid #d64545;outline-offset:1px}
+.jv-pending-no{min-width:22px;font-weight:800}
+.jv-pending-company{font-size:16px;font-weight:800}
+.jv-pending-meta{margin-left:auto;font-size:13px;opacity:.9}
+.jv-pending-row .jinil-department-tag{margin-left:0}
+.jv-send-all{justify-self:end;font-size:18px!important;min-height:50px;padding:0 28px!important;border-radius:var(--jv-radius)!important}
+
+/* ── 새 발주 알림창: 다른 확인창과 같은 모양 ── */
+.v63-arrival.jinil-shared-modal{width:520px}
+.v63-panel .v63-alert-list{display:grid;gap:8px;max-height:52vh;overflow:auto;margin:0 0 18px}
+.v63-alert-card{display:flex;align-items:center;gap:12px;border:1px solid var(--jv-line);border-radius:var(--jv-radius);padding:12px 14px;background:var(--jv-surface)}
+.v63-alert-card.is-done{background:var(--jv-check-bg);border-color:var(--jv-check-line)}
+.v63-alert-text{flex:1;min-width:0}
+.v63-alert-title{font-size:17px;font-weight:800;color:var(--jv-ink)}
+.v63-alert-sub{font-size:13px;color:var(--jv-sub);margin-top:2px}
+.v63-alert-card button.primary{flex:none;border:1px solid #185fa5;background:#185fa5;color:#fff;border-radius:var(--jv-radius);font:inherit;font-size:15px;font-weight:700;padding:9px 16px;cursor:pointer}
+.v63-alert-ok{flex:none;font-size:14px;font-weight:700;color:var(--jv-check-ink)}
+
+/* ── 확인창 공통 ── */
+.jinil-shared-modal-title{font-size:20px!important;font-weight:800!important;color:var(--jv-ink)!important}
+.jinil-shared-modal-body{font-size:16px!important;color:var(--jv-ink)}
+.jv187-modal-input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:11px 12px;border:1px solid var(--jv-line-strong);border-radius:var(--jv-radius);font:inherit;font-size:16px}
+.jv187-modal-note{min-height:20px;margin:0 0 12px;font-size:14px;color:#a32d2d}
+
+/* ── 관리자: 회원 줄 버튼, 비밀번호 요청 ── */
+.jv187-member-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.jv187-member-row>span{flex:1 1 260px}
+.jv187-pw-requests{margin-top:16px;border-top:1px solid var(--jv-line);padding-top:12px}
+.jv187-pw-requests h3{font-size:16px;margin:0 0 8px}
+
+/* ── 로그인 화면: 비밀번호 변경 요청 ── */
+.jv187-sep{margin:0 8px;color:var(--jv-sub)}
+#jv187-pw-form{display:grid;gap:10px}
+.jv187-pw-help{font-size:13px;line-height:1.6;color:var(--jv-sub);margin:0}
+.jv187-secondary{background:#fff!important;color:var(--jv-green)!important;border:1px solid var(--jv-green)!important}
+
+/* ── 회원 화면 위쪽 '비밀번호 변경' 버튼 없앰 (로그인 화면 요청 방식으로 변경) ── */
+#accountPasswordBtn,#v31Settings{display:none!important}
+
+/* ── 부서 화면 오른쪽 블록 목록: 칸 잘림·안쪽 스크롤 없앰, 위 버튼과 겹침 없앰 ── */
+#detail .detail-sidebar .side-list{max-height:none!important;overflow:visible!important;padding:2px 4px 2px 2px}
+#detail .detail-sidebar{overflow:visible!important;max-height:none!important;height:auto!important}
+#detail .detail-workspace>.v60-toggle{top:6px!important;height:38px!important}
+
+/* ── 납품예정일 달력: 지난 날짜 흐리게 ── */
+.jinil-v25-day.jinil-v25-past{opacity:.35;cursor:not-allowed}
+
+/* ── 글자 크기 기준 ── */
+#detail h2,.detail-title{font-size:22px}
+#detail .test-card>h3,#detail .jinil-section-title{font-size:18px!important}
+
+/* ── 오른쪽 블록 목록 카드: 굵은 남색 테두리 대신 얇은 선, 높이 줄여 한 화면에 들어가게 ── */
+#detail .side-list .detail-feature-choice,#detail .side-list .source{min-height:58px!important;padding:10px 14px!important;border:1px solid var(--jv-line-strong)!important;border-radius:12px!important;box-shadow:none!important;background:var(--jv-surface)!important}
+#detail .side-list .detail-feature-choice:hover{border-color:var(--jv-green)!important}
+#detail .side-list .detail-feature-choice.active,#detail .side-list .detail-feature-choice[aria-pressed="true"],#detail .side-list .detail-feature-choice.selected{border-color:var(--jv-green)!important;background:#edf4ef!important;box-shadow:inset 3px 0 0 var(--jv-green)!important}
+#detail .side-list .source-label{font-size:15px!important;font-weight:700!important;color:var(--jv-ink)!important}
+#detail .side-list{gap:8px!important}
+
+/* ── 큰 틀(작업 공간·카드) 테두리를 얇고 연하게 통일 ── */
+#detail .detail-workspace,#detail .detail-sidebar,#detail .test-card,#detail .jinil-order-card{border-color:var(--jv-line-strong)!important;border-width:1px!important}
+.jinil-order-dept-filters .jinil-order-dept-filter:not(.active){color:var(--jv-ink)!important}
+#jv187-pw-request{min-height:46px!important;height:auto!important;padding:10px 16px!important;border-radius:10px!important;font:inherit;font-size:15px!important;font-weight:700!important;cursor:pointer}
+/* 메인 화면 블록 목록도 같은 카드 모양 */
+.side-list .source{min-height:58px!important;border:1px solid var(--jv-line-strong)!important;border-radius:12px!important;box-shadow:none!important;background:var(--jv-surface)!important}
+.side-list .source:hover{border-color:var(--jv-green)!important}
+
+/* ── 관리자 페이지: 파란 테마를 진일 초록 테마로 통일 ── */
+#adminScreen .jt-sidebar{background:#1f3a2d!important}
+#adminScreen .jt-sidebar button.active,#adminScreen .jt-sidebar a.active{background:#2f5a44!important;color:#fff!important;box-shadow:inset 3px 0 0 #9fd3b4!important}
+#adminScreen .jt-tabs button{border-color:var(--jv-line-strong)!important;color:var(--jv-ink)!important;background:#fff!important}
+#adminScreen .jt-tabs button.active{background:#edf4ef!important;color:var(--jv-green)!important;box-shadow:inset 0 -3px 0 var(--jv-green)!important;font-weight:800!important}
+#adminScreen .jt-shell{background:var(--jv-bg)!important}
+#adminScreen .btn{border-radius:var(--jv-radius)!important;border:1px solid var(--jv-line-strong)!important;background:#fff!important;color:var(--jv-ink)!important;font-size:14px!important;font-weight:700!important;min-height:38px!important;padding:6px 14px!important}
+/* 회원 줄: 이메일 · 부서 선택 · 버튼을 한 줄로 */
+#adminScreen .jv187-member-row{display:grid!important;grid-template-columns:minmax(240px,1.3fr) minmax(130px,.6fr) auto auto auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--jv-line);border-radius:var(--jv-radius);background:#fff;margin:0 0 8px}
+#adminScreen .jv187-member-row>span{font-size:14px;color:var(--jv-ink);flex:none}
+#adminScreen .jv187-member-row select{min-height:38px!important;height:38px!important;width:100%!important;font-size:14px!important;border-radius:var(--jv-radius)!important}
+@media(max-width:900px){#adminScreen .jv187-member-row{grid-template-columns:1fr 1fr}#adminScreen .jv187-member-row>span{grid-column:1/-1}}
