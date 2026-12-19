@@ -3681,14 +3681,14 @@ function jinilWheelHtml(html){
   try{
    const url=LIVE_ID('jinil-live-url').value.trim(),key=LIVE_ID('jinil-live-key').value.trim();
    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)||!key)throw Error('Supabase URL 또는 공개용 키를 확인하세요.');
-   const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
-   const c=createClient(url,key);
-   const r=await c.auth.signUp({email,password:pw,options:{data:{department:dept}}});
-   if(r.error)throw r.error;
-   try{await c.auth.signOut()}catch{}
-   if(Array.isArray(r.data?.user?.identities)&&!r.data.user.identities.length){msg('이미 가입된 이메일입니다. 로그인하세요.');jvMode(false);LIVE_ID('jinil-live-email').value=email;msg('이미 가입된 이메일입니다. 로그인하세요.');return}
-   jvMode(false);LIVE_ID('jinil-live-email').value=email;LIVE_ID('jinil-live-password').value='';
-   msg(r.data?.session?'가입되었습니다. 관리자가 부서를 승인하면 바로 사용할 수 있습니다. 지금 로그인하세요.':'가입되었습니다. 관리자 확인 후 로그인할 수 있습니다.');
+   // 확인 메일 없이 가입: 서버 함수(jinil-signup)가 바로 로그인 가능한 계정을 만듭니다.
+   const res=await fetch(url.replace(/\/$/,'')+'/functions/v1/jinil-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+key},body:JSON.stringify({email,password:pw,department:dept})});
+   let out={};try{out=await res.json()}catch{}
+   if(res.status===409){jvMode(false);LIVE_ID('jinil-live-email').value=email;msg('이미 가입된 이메일입니다. 로그인하세요.');return}
+   if(!res.ok)throw Error(out.error||('서버 응답 '+res.status));
+   jvMode(false);LIVE_ID('jinil-live-email').value=email;LIVE_ID('jinil-live-password').value=pw;
+   msg('가입되었습니다. 로그인 중…');
+   try{await authenticate();msg('')}catch(err){msg('가입되었습니다. 로그인하세요. ('+(err?.message||err)+')')}
   }catch(err){msg('가입 오류: '+err.message)}
  };
  LIVE_ID('jinil-live-login').onsubmit=async e=>{
