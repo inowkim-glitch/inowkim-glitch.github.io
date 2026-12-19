@@ -33,3 +33,7 @@ header .jv187-conv:hover{background:#1d3a31}
 /* 일반회원: 오른쪽은 편의 기능(플러그인) 아이콘 칸. 별도 블록 목록 사이드바는 숨김 */
 body.v61-member #dashboard .zone[data-side="right"][data-count="0"]::after{content:'편의 기능이 추가되면 여기에 표시됩니다'}
 @media(min-width:801px){body.v61-member #dashboard{grid-template-columns:minmax(0,1fr)!important}body.v61-member #dashboard>.sidebar{display:none!important}}
+/* 진일 마크(금색 J) */
+.jv-brand .symbol{background:url(jinil-mark.png) center/cover no-repeat;border:0!important;border-radius:22%!important}
+.jv-brand .symbol>*{display:none}
+.mark{font-size:0!important;color:transparent!important;background:url(jinil-mark.png) center/cover no-repeat!important;border:0!important;border-radius:22%!important}

@@ -148,3 +148,6 @@ body.jv186>main .card p{margin:0 0 6px;font-size:13px}
 /* V1.8.6 테스트 미리보기(?preview=1): 로그인 화면 숨김 + 샘플 표시 배지 */
 body.jv-preview .jv-login,body.jv-preview .jv-welcome{display:none!important}
 .jv-preview-tag{position:fixed;right:10px;bottom:10px;z-index:9999;background:#fdf1dc;color:#9a5b00;border:1px solid #e8cf9c;border-radius:999px;padding:4px 12px;font:600 11.5px/1.4 system-ui,sans-serif;pointer-events:none;opacity:.92}
+/* 진일 마크(금색 J) */
+.jv-brand .symbol{background:url(jinil-mark.png) center/cover no-repeat;border:0!important;border-radius:22%!important}
+.jv-brand .symbol>*{display:none}

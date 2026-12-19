@@ -1,4 +1,4 @@
-/* 진일 통합관리 V1.8.6 | 부서 화면 공통 표시층
+/* 진일 통합관리 V1.8.7 | 부서 화면 공통 표시층
    업무 코드·서버 연동·권한·id는 변경하지 않습니다. 하는 일:
    (1) 저장된 연결 설정이 없을 때 프로젝트 주소·공개용 키(공개값)를 채웁니다.
    (2) 로그인 영역을 V1.8.5 로그인 화면 모양으로 바꾸고 로그인 후에는 얇은 상태줄로 접습니다.
@@ -41,7 +41,7 @@
       if (lab) lab.classList.add('jv-hide');
     });
     var w = mk('div', 'jv-welcome');
-    w.innerHTML = '<div class="jv-brand">' + SYM + '<b>진일 통합관리</b><small>V1.8.6</small></div>' +
+    w.innerHTML = '<div class="jv-brand">' + SYM + '<b>진일 통합관리</b><small>V1.8.7</small></div>' +
       '<div class="jv-intro"><small></small><div class="jv-headline">발주부터 납품까지<br>한곳에서 관리하세요.</div><p>총무부 · 생산부 · 가공부 · 테프론부</p></div>' + BP;
     w.querySelector('.jv-intro small').textContent = title || 'JINIL / WORKSPACE';
     login.insertBefore(w, login.firstChild);

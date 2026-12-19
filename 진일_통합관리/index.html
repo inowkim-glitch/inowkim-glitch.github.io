@@ -2093,18 +2093,7 @@ function jv187GoOwn(){const b=jv187OwnBlock();if(b){openPage(b);return true}toas
 function jv187ShowDashboard(){clearDetailConnection();$('detail').classList.remove('active');$('dashboard').style.display='grid';activeDetailId=null;window.scrollTo(0,0)}
 function jv187Toggle(){if($('detail').classList.contains('active'))jv187ShowDashboard();else jv187GoOwn()}
 function jv187AddPlugins(canvas,admin){
- if(!document.body.classList.contains('jinil-live-authorized'))return;
- const zone=canvas.querySelector('.independent-column[data-side="right"] .zone');
- if(!zone)return;
- const builtins=[{label:'자료 백업',icon:'⬇',open:()=>window.JinilBackup?.open()}];
- for(const pl of [...builtins,...(admin?[]:(window.jv187Plugins||[]))]){
-  const t=el('div','tile jv187-icon jv187-plugin');t.tabIndex=0;t.setAttribute('role','button');t.title=pl.label;
-  const top=el('div','tile-top');top.append(el('span','tile-icon',pl.icon||'▦'));
-  const bottom=el('div');bottom.append(el('div','tile-title',pl.label));t.append(top,bottom);
-  t.addEventListener('click',()=>pl.open());t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pl.open()}});
-  zone.append(t);
- }
- const z=canvas.querySelectorAll('.zone');z.forEach(x=>{const n=x.querySelectorAll(':scope>.tile').length;if(n)x.dataset.count=String(n)});
+ try{window.JinilDock?.decorate(canvas,admin)}catch(e){console.warn(e)}
 }
 let jv187Obs=null;
 function jv187InstallConv(){
@@ -2145,6 +2134,7 @@ window.jv187ReloadConfig=()=>{
  try{const t=JSON.parse(localStorage.getItem('jinil-custom-types-v1'));if(Array.isArray(t))extraTypes=t}catch(e){}
  jv187Flatten();
 };
+window.jv187Render=()=>render();
 window.jv187Refresh=()=>{
  const a=document.activeElement;
  const editing=document.querySelector('dialog[open]')||(a&&a.closest&&a.closest('#detailCanvas,#detail')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||selectedDetailFeature==='order';
@@ -2344,7 +2334,7 @@ function seedDemoVendorsOnce(){
  }
  if(vendorWrite(rows))localStorage.setItem(VENDOR_DEMO_SEED_KEY,'done');
 }
-/* V1.8.7 배포: 시험용 업체 자동 생성 중지 */
+/* V1.8.7: 시험용 업체는 로그인 후 서버 동기화가 끝난 뒤 넣습니다(아래 로그인 처리) */
 /* V69: 총무부 → 가공부 테스트 발주 1건. 추후 "테스트 발주 지워줘" 요청 시
    JINIL_PROCESSING_TEST_ORDER_ID의 발주 및 JINIL_PROCESSING_TEST_VENDOR_ID의 업체만 삭제.
    실제 업무 데이터는 보존하며 이 테스트 데이터는 서버 동기화를 수행하지 않음. */
@@ -3022,12 +3012,13 @@ function renderGeneralOrders(panel,dept){
   if(!v49Dept(dept)&&o.status!=='cancelled'){
    const cancelOrder=el('button','','발주 취소');cancelOrder.type='button';
    cancelOrder.onclick=()=>{
-    if(!window.confirm('발주번호: '+String(o.orderNo||o.id)+'\n업체명: '+String(o.company||'')+'\n\n이 발주를 취소하시겠습니까?\n취소된 발주는 삭제되지 않고 취소 목록에 보관됩니다.'))return;
+    jinilConfirmModal('발주번호: '+String(o.orderNo||o.id)+'\n업체명: '+String(o.company||'')+'\n\n이 발주를 취소하시겠습니까?\n취소된 발주는 삭제되지 않고 취소 목록에 보관됩니다.',()=>{
     const data=testData(),orders=data?.[o._department]?.orders||data?.[dept]?.orders;
     const current=Array.isArray(orders)?orders.find(x=>String(x.id)===String(o.id)):null;
     if(!current||current.status==='cancelled'){detailDialog.close();render();return}
     OrderRepository.transition(current,'cancelled');
     if(saveTestData(data)){detailDialog.close();render()}
+    },'발주 취소 확인');
    };
    actions.append(cancelOrder);
   }
@@ -3552,7 +3543,7 @@ function jinilWheelHtml(html){
    const sub=document.createElement('small');sub.textContent='배포된 V'+version.version_no+' · 권한 있는 회원만 이용';button.append(sub);
    button.addEventListener('click',()=>openOtherReleased(version,label));
    releasedItems.append(button);
-   window.jv187Plugins.push({label,open:()=>openOtherReleased(version,label)});
+   window.jv187Plugins.push({label,open:()=>openOtherReleased(version,label),html:jinilWheelHtml(version.html_source)});
   }
   releasedPanel.hidden=!releasedItems.children.length;
  }
@@ -3636,8 +3627,11 @@ function jinilWheelHtml(html){
   await refreshReleasedOther();
   try{await window.JinilSync?.start({client:liveClient,user:u,role:jinilLiveRole,dept:jinilLiveDepartment})}catch(e){console.warn(e)}
   try{window.JinilPushUI?.start({client:liveClient,user:u})}catch(e){console.warn(e)}
+  // 시험용 거래처 30곳: 서버에 없을 때만 총무부·관리자가 한 번 넣음(이름이 같으면 건너뜀)
+  if(jinilLiveRole==='super_admin'||['총무부','본사 총무'].includes(jinilLiveDepartment)){try{seedDemoVendorsOnce();window.JinilSync?.syncNow?.()}catch(e){console.warn(e)}}
   setTimeout(()=>window.JinilBackup?.auto(),4000);
   try{window.JinilApp?.start({client:liveClient,user:u})}catch(e){console.warn(e)}
+  try{await window.JinilDock?.start()}catch(e){console.warn(e)}
   if(jinilLiveRole==='super_admin'){await jv187Pull(liveClient,u);jv187Approvals(liveClient)}
   else{jv187InstallConv();render();jv187GoOwn()}
   const roleName=jinilLiveRole==='super_admin'?'슈퍼관리자':jinilLiveRole==='admin'?'관리자':'일반회원';
@@ -3655,7 +3649,7 @@ function jinilWheelHtml(html){
   label.style.cssText='font-size:12px;color:#1f5b3c;background:#e3f2e7;padding:7px 10px;border-radius:8px';document.querySelectorAll('header .jv187-live-label').forEach(x=>x.remove());
   header?.append(label);
   LIVE_ID('logoutBtn').onclick=async()=>{
-   jinilNotificationDispose?.();jinilNotificationDispose=null;try{await window.JinilApp?.stop();window.JinilSync?.stop();window.JinilPushUI?.stop()}catch(e){}
+   jinilNotificationDispose?.();jinilNotificationDispose=null;try{await window.JinilApp?.stop();window.JinilDock?.stop();window.JinilSync?.stop();window.JinilPushUI?.stop()}catch(e){}
    superPinUnlocked=false;
    await liveClient.auth.signOut();
    jinilLiveRole='';jinilLiveDepartment='';loggedEmail='';
@@ -3694,12 +3688,12 @@ function jinilWheelHtml(html){
    try{await c.auth.signOut()}catch{}
    if(Array.isArray(r.data?.user?.identities)&&!r.data.user.identities.length){msg('이미 가입된 이메일입니다. 로그인하세요.');jvMode(false);LIVE_ID('jinil-live-email').value=email;msg('이미 가입된 이메일입니다. 로그인하세요.');return}
    jvMode(false);LIVE_ID('jinil-live-email').value=email;LIVE_ID('jinil-live-password').value='';
-   msg('가입되었습니다. 확인 메일이 오면 메일의 링크를 누른 뒤 로그인하세요.');
+   msg(r.data?.session?'가입되었습니다. 관리자가 부서를 승인하면 바로 사용할 수 있습니다. 지금 로그인하세요.':'가입되었습니다. 관리자 확인 후 로그인할 수 있습니다.');
   }catch(err){msg('가입 오류: '+err.message)}
  };
  LIVE_ID('jinil-live-login').onsubmit=async e=>{
   e.preventDefault();msg('Supabase 로그인 확인 중…');
-  try{await authenticate();msg('')}catch(err){msg('로그인 오류: '+err.message)}
+  try{await authenticate();msg('')}catch(err){const t=String(err?.message||err);msg(/email not confirmed/i.test(t)?'로그인 오류: 이메일 인증이 아직 안 된 계정입니다. 관리자에게 가입 확인을 요청하세요.':/invalid login credentials/i.test(t)?'로그인 오류: 이메일 또는 비밀번호가 맞지 않습니다.':/rate limit|too many/i.test(t)?'로그인 오류: 시도가 너무 많습니다. 잠시 후 다시 시도하세요.':'로그인 오류: '+t)}
  };
  // Never accept cached legacy demo sessions as proof of login.
  document.body.classList.remove('jinil-live-authorized');
@@ -3990,6 +3984,8 @@ new MutationObserver(()=>{if(!sc.hidden)draw()}).observe(sc,{attributes:true,att
 <script src="common/jinil-backup-v187.js"></script>
 <script src="common/jinil-stock-input-v187.js"></script>
 <script src="common/jinil-app-bridge-v187.js"></script>
+<script src="common/jinil-memo-v187.js"></script>
+<script src="common/jinil-dock-v187.js"></script>
 <script src="jinil-notifications.js"></script>
 </body></html>
 <!--
@@ -4226,11 +4222,11 @@ Supabase 공통 등록 정보에 저장
 @media(max-width:480px){.jinil-shared-modal-panel{padding:22px 19px}.jinil-shared-modal-title{font-size:20px}.jinil-shared-modal-body{font-size:16px}.jinil-shared-modal-actions button{font-size:16px}}
 </style>
 <script>
-function jinilConfirmModal(message,onConfirm){
+function jinilConfirmModal(message,onConfirm,heading){
  const d=document.createElement('dialog');d.className='jinil-shared-modal';d.setAttribute('aria-label','발주 상태 확인');
  const panel=document.createElement('div');panel.className='jinil-shared-modal-panel';
- const title=document.createElement('h2');title.className='jinil-shared-modal-title';title.textContent='발주 완료 확인';
- const body=document.createElement('p');body.className='jinil-shared-modal-body';body.textContent=message;
+ const title=document.createElement('h2');title.className='jinil-shared-modal-title';title.textContent=heading||'발주 완료 확인';
+ const body=document.createElement('p');body.className='jinil-shared-modal-body';body.textContent=message;body.style.whiteSpace='pre-line';
  const actions=document.createElement('div');actions.className='jinil-shared-modal-actions';
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';
  const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='확인';

@@ -23,7 +23,7 @@ let pill=null,overlay=null,busyTimer=0;
 function ensureUI(){
  if(pill)return;
  const st=document.createElement('style');
- st.textContent='#jv187-sync{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30000;background:#26483d;color:#fff;border-radius:999px;padding:8px 18px;font:700 15px/1.3 "Pretendard","Noto Sans KR",sans-serif;box-shadow:0 6px 24px #0003;display:none;align-items:center;gap:10px}#jv187-sync.show{display:flex}#jv187-sync.err{background:#a3352f}#jv187-sync i{width:14px;height:14px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:jv187spin .8s linear infinite}#jv187-sync.err i{display:none}@keyframes jv187spin{to{transform:rotate(360deg)}}#jv187-loading{position:fixed;inset:0;z-index:29999;background:#f3f5f1e6;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:800 22px "Pretendard","Noto Sans KR",sans-serif;color:#26483d}#jv187-loading.show{display:flex}#jv187-loading i{width:46px;height:46px;border:6px solid #26483d33;border-top-color:#26483d;border-radius:50%;animation:jv187spin .9s linear infinite}';
+ st.textContent='#jv187-sync{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30000;pointer-events:none;background:#26483d;color:#fff;border-radius:999px;padding:8px 18px;font:700 15px/1.3 "Pretendard","Noto Sans KR",sans-serif;box-shadow:0 6px 24px #0003;display:none;align-items:center;gap:10px}#jv187-sync.show{display:flex}#jv187-sync.err{background:#a3352f}#jv187-sync i{width:14px;height:14px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:jv187spin .8s linear infinite}#jv187-sync.err i{display:none}@keyframes jv187spin{to{transform:rotate(360deg)}}#jv187-loading{position:fixed;inset:0;z-index:29999;background:#f3f5f1e6;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;font:800 22px "Pretendard","Noto Sans KR",sans-serif;color:#26483d}#jv187-loading.show{display:flex}#jv187-loading i{width:46px;height:46px;border:6px solid #26483d33;border-top-color:#26483d;border-radius:50%;animation:jv187spin .9s linear infinite}';
  document.head.append(st);
  pill=document.createElement('div');pill.id='jv187-sync';pill.setAttribute('role','status');pill.innerHTML='<i></i><span></span>';
  overlay=document.createElement('div');overlay.id='jv187-loading';overlay.innerHTML='<i></i><span>서버에서 불러오는 중…</span>';
@@ -70,7 +70,10 @@ function localRows(){
  }
  return out;
 }
-const meta=r=>({kind:r.kind,dept:r.dept??null,state:r.state??null,payload:r.payload,j:JSON.stringify(r.payload)});
+// 서버(jsonb)는 키 순서를 바꿔 돌려주므로, 키를 정렬해서 비교합니다(안 그러면 매번 '바뀜'으로 보여 저장이 끝없이 반복되고, 방금 바꾼 값이 되돌려질 수 있음).
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>(o[key]=x[key],o),{}):x);
+const meta=r=>({kind:r.kind,dept:r.dept??null,state:r.state??null,payload:r.payload,j:stable(r.payload)});
+let dirty=0;
 
 /* ---------- 서버 행 → 브라우저 저장값 ---------- */
 function rebuildLocal(){
@@ -113,7 +116,7 @@ async function flush(){
  if(!active)return;
  const want=localRows(),ins=[],upd=[],del=[];let blocked=false;
  for(const [k,r] of want){
-  const s=server.get(k),j=JSON.stringify(r.payload);
+  const s=server.get(k),j=stable(r.payload);
   if(!s){if(canWrite(r,false))ins.push({key:k,kind:r.kind,dept:r.dept,state:r.state,payload:r.payload});continue}
   if(s.j===j&&s.state===r.state&&s.dept===r.dept)continue;
   if(!isGA()&&r.kind==='order'){const a=s.payload?.o||{},b=r.payload?.o||{};if(r.state!==s.state||r.dept!==s.dept||a.dispatchState!==b.dispatchState||a.department!==b.department||s.payload?.src!==r.payload?.src){blocked=true;continue}}
@@ -152,7 +155,10 @@ async function sync(){
  if(!active)return;
  try{
   await flush();
+  const mark=dirty;
   const changed=await pullAll();
+  // 서버를 읽는 동안 이 컴퓨터에서 또 바뀐 것이 있으면 덮어쓰지 않고, 먼저 그 변경을 저장합니다.
+  if(dirty!==mark){schedule(50);return}
   if(changed){rebuildLocal();scheduleRefresh()}
   okay();
  }catch(e){
@@ -164,8 +170,8 @@ function schedule(ms=300){clearTimeout(timer);timer=setTimeout(()=>queue(sync),m
 function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{try{window.jv187ReloadConfig?.();window.jv187Refresh?.()}catch(e){console.warn(e)}},120)}
 
 /* ---------- 브라우저 저장 가로채기 ---------- */
-Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(active&&this===ls&&synced(k))schedule()};
-Storage.prototype.removeItem=function(k){rawRemove.call(this,k);if(active&&this===ls&&synced(k))schedule()};
+Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(active&&this===ls&&synced(k)){dirty++;schedule()}};
+Storage.prototype.removeItem=function(k){rawRemove.call(this,k);if(active&&this===ls&&synced(k)){dirty++;schedule()}};
 
 async function start(opts){
  stop();
