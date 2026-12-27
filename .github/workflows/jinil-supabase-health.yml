@@ -14,11 +14,20 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    permissions:
+      actions: write  # only to keep this workflow's own schedule switched on
     env:
       SUPABASE_URL: https://hjkcdaqzbsnmwpvpvpti.supabase.co
       # Public client key only; never use service_role or secret keys here.
       SUPABASE_PUBLISHABLE_KEY: sb_publishable_LpBmejeme6ViqGyKuGrchw_F8Z8cVVk
     steps:
+      # GitHub switches off scheduled workflows after 60 days without repository activity.
+      # Re-enabling this workflow on every run keeps the daily signal going without making commits.
+      - name: Keep this schedule switched on
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/jinil-supabase-health.yml/enable" --silent && echo 'Schedule kept on.'
       - name: Check Data API (read only)
         shell: bash
         run: |
